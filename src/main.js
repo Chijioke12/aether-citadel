@@ -532,13 +532,19 @@ function getActiveModalContainer() {
   return els.workshopModal;
 }
 
+function setClass(el, cls, active) {
+  if (!el) return;
+  if (active) el.classList.add(cls);
+  else el.classList.remove(cls);
+}
+
 function renderModal() {
   const activeContainer = getActiveModalContainer();
   const inactiveContainer =
     activeContainer === els.kaiSimModal ? els.workshopModal : els.kaiSimModal;
   inactiveContainer.classList.add('hidden');
   inactiveContainer.innerHTML = '';
-  els.workshopModal.classList.toggle('modal-kai-full', nativeKaiDevice);
+  setClass(els.workshopModal, 'modal-kai-full', Boolean(nativeKaiDevice && modalTab));
   renderWorkshopModal(activeContainer, getModalProps());
 }
 
@@ -572,8 +578,8 @@ function syncStageVisibility() {
   }
   const isKaiSim = saveData.viewMode === 'kaios';
   els.kaiNativeShell.classList.add('hidden');
-  els.fsMount.classList.toggle('hidden', isKaiSim);
-  els.kaiStage.classList.toggle('hidden', !isKaiSim);
+  setClass(els.fsMount, 'hidden', isKaiSim);
+  setClass(els.kaiStage, 'hidden', !isKaiSim);
 }
 
 function renderStaticUi() {
@@ -589,7 +595,7 @@ function renderStaticUi() {
     <span class="toy-stat-chip" style="color:#fcd34d;"><span>${saveData.bossesDefeated} Guardians</span></span>
   `;
 
-  els.bottomDockWrap.classList.toggle('collapsed', dockCollapsed);
+  setClass(els.bottomDockWrap, 'collapsed', dockCollapsed);
   els.dockToggleBtn.innerHTML = dockCollapsed
     ? `${ICONS.chevronUp}<span>Show Controls (H)</span>`
     : `${ICONS.chevronDown}<span>Hide Controls (H)</span>`;
@@ -635,7 +641,7 @@ function renderStaticUi() {
 }
 
 function renderHud() {
-  els.contextLost.classList.toggle('hidden', !hud.contextLost);
+  setClass(els.contextLost, 'hidden', !hud.contextLost);
 
   const isMenu = hud.phase === 'menu';
   const isPlaying = hud.phase === 'playing' || hud.phase === 'boss';
@@ -648,11 +654,11 @@ function renderHud() {
     els.fsPauseOverlay.classList.add('hidden');
     els.fsGameoverOverlay.classList.add('hidden');
 
-    els.knsHudTop.classList.toggle('hidden', !isPlaying);
-    els.knsBossBar.classList.toggle('hidden', !isPlaying || !hud.bossActive);
-    els.knsMenuOverlay.classList.toggle('hidden', !isMenu);
-    els.knsStateOverlay.classList.toggle('hidden', !isPaused && !isGameOver);
-    els.knsBanner.classList.toggle('hidden', !isPlaying || !hud.bannerText);
+    setClass(els.knsHudTop, 'hidden', !isPlaying);
+    setClass(els.knsBossBar, 'hidden', !isPlaying || !hud.bossActive);
+    setClass(els.knsMenuOverlay, 'hidden', !isMenu);
+    setClass(els.knsStateOverlay, 'hidden', !isPaused && !isGameOver);
+    setClass(els.knsBanner, 'hidden', !isPlaying || !hud.bannerText);
     if (isPlaying && hud.bannerText) els.knsBanner.textContent = hud.bannerText;
 
     if (isPlaying) {
@@ -711,10 +717,10 @@ function renderHud() {
   }
 
   const isKaiSim = saveData.viewMode === 'kaios';
-  els.fsMenuUi.classList.toggle('hidden', isKaiSim || !isMenu);
-  els.fsGameHud.classList.toggle('hidden', isKaiSim || !isPlaying);
-  els.fsPauseOverlay.classList.toggle('hidden', isKaiSim || !isPaused);
-  els.fsGameoverOverlay.classList.toggle('hidden', isKaiSim || !isGameOver);
+  setClass(els.fsMenuUi, 'hidden', isKaiSim || !isMenu);
+  setClass(els.fsGameHud, 'hidden', isKaiSim || !isPlaying);
+  setClass(els.fsPauseOverlay, 'hidden', isKaiSim || !isPaused);
+  setClass(els.fsGameoverOverlay, 'hidden', isKaiSim || !isGameOver);
 
   if (!isKaiSim && isPlaying) {
     let hullHtml = '';
@@ -725,8 +731,8 @@ function renderHud() {
     els.fsSectorName.textContent = hud.sector.name;
     els.fsDistance.textContent = `${hud.distance}m`;
 
-    els.fsBossPanel.classList.toggle('hidden', !hud.bossActive);
-    els.fsProgressPanel.classList.toggle('hidden', hud.bossActive);
+    setClass(els.fsBossPanel, 'hidden', !hud.bossActive);
+    setClass(els.fsProgressPanel, 'hidden', hud.bossActive);
 
     if (hud.bossActive) {
       els.fsBossName.textContent = hud.bossName;
@@ -743,14 +749,14 @@ function renderHud() {
     els.fsMult.textContent = `×${hud.multiplier}`;
     els.fsShards.textContent = String(hud.shardsRun);
 
-    els.fsBanner.classList.toggle('hidden', !hud.bannerText);
+    setClass(els.fsBanner, 'hidden', !hud.bannerText);
     if (hud.bannerText) els.fsBanner.textContent = hud.bannerText;
 
-    els.fsEmpBtn.classList.toggle('ready-sky', hud.empCharge >= 1);
+    setClass(els.fsEmpBtn, 'ready-sky', hud.empCharge >= 1);
     els.fsEmpFill.style.width = `${hud.empCharge * 100}%`;
 
-    els.fsChronoBtn.classList.toggle('active-amber', hud.chronoActive);
-    els.fsChronoBtn.classList.toggle('ready-emerald', !hud.chronoActive && hud.chronoCharge >= 1);
+    setClass(els.fsChronoBtn, 'active-amber', hud.chronoActive);
+    setClass(els.fsChronoBtn, 'ready-emerald', !hud.chronoActive && hud.chronoCharge >= 1);
     els.fsChronoLabel.textContent = hud.chronoActive ? 'Slow Active' : 'Chrono Slow';
     els.fsChronoFill.style.width = `${hud.chronoCharge * 100}%`;
   }
@@ -768,10 +774,10 @@ function renderHud() {
   }
 
   if (isKaiSim) {
-    els.kaiHudTop.classList.toggle('hidden', !isPlaying);
-    els.kaiBossBar.classList.toggle('hidden', !isPlaying || !hud.bossActive);
-    els.kaiMenuOverlay.classList.toggle('hidden', !isMenu);
-    els.kaiStateOverlay.classList.toggle('hidden', !isPaused && !isGameOver);
+    setClass(els.kaiHudTop, 'hidden', !isPlaying);
+    setClass(els.kaiBossBar, 'hidden', !isPlaying || !hud.bossActive);
+    setClass(els.kaiMenuOverlay, 'hidden', !isMenu);
+    setClass(els.kaiStateOverlay, 'hidden', !isPaused && !isGameOver);
 
     if (isPlaying) {
       let kh = '';

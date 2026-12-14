@@ -1282,9 +1282,13 @@ button:focus-visible,
 }
 
 .modal-kai-full {
-  display: block !important;
+  display: block;
   padding: 0 !important;
   background: #0f172a !important;
+}
+
+.modal-kai-full.hidden {
+  display: none !important;
 }
 
 
