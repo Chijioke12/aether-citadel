@@ -4,13 +4,13 @@ import {
   RIG_SPECS,
   SECTOR_THEMES,
 } from '../game/storage.js';
-import { ICONS } from './icons.js';
+import { ICONS, TOY } from './icons.js';
 
 const UPGRADE_LIST = [
-  { key: 'hull', name: 'Hull Plating', desc: 'Adds +1 maximum hull integrity per tier' },
-  { key: 'cannon', name: 'Pulse Cannon', desc: 'Increases plasma bolt fire rate and damage' },
-  { key: 'chrono', name: 'Chrono Capacitor', desc: 'Extends Chrono Slow duration and recharge speed' },
-  { key: 'magnet', name: 'Aether Magnet', desc: 'Expands shard attraction radius across lanes' },
+  { key: 'hull', name: 'Hull Armor', desc: '+1 hull heart per tier' },
+  { key: 'cannon', name: 'Pulse Blaster', desc: 'Faster fire & bolt power' },
+  { key: 'chrono', name: 'Chrono Core', desc: 'Longer slow & faster charge' },
+  { key: 'magnet', name: 'Shard Magnet', desc: 'Wider crystal pull radius' },
 ];
 
 let modalFocusIdx = 0;
@@ -70,22 +70,184 @@ function applyModalFocus(focusables) {
   });
 }
 
-export function renderWorkshopModal(
-  container,
-  { activeTab, saveData, isNativeKai, onTabChange, onSelectOrBuyRig, onUpgrade, onSelectSector, onClose },
-) {
-  if (!activeTab) {
-    container.classList.add('hidden');
-    container.innerHTML = '';
-    return;
+function renderLevelPips(lvl, max) {
+  let out = '<span class="toy-pip-row">';
+  for (let i = 0; i < max; i++) {
+    out += `<span class="toy-pip ${i < lvl ? 'filled' : ''}"></span>`;
+  }
+  out += '</span>';
+  return out;
+}
+
+function renderKaiNativeModal(container, props) {
+  const { activeTab, saveData, onTabChange, onSelectOrBuyRig, onUpgrade, onSelectSector, onClose } = props;
+
+  const tabs = [
+    { id: 'hangar', label: 'Rig' },
+    { id: 'sectors', label: 'Sec' },
+    { id: 'controls', label: 'Key' },
+  ]
+    .map(
+      (t) =>
+        `<button type="button" class="toy-kai-tab ${activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>`,
+    )
+    .join('');
+
+  let bodyHtml = '';
+
+  if (activeTab === 'hangar') {
+    const rigsRows = Object.keys(RIG_SPECS)
+      .map((rigId) => {
+        const rig = RIG_SPECS[rigId];
+        const unlocked = saveData.unlockedRigs.includes(rigId);
+        const selected = saveData.selectedRig === rigId;
+        const canAfford = saveData.shards >= rig.cost;
+
+        let badgeClass = 'toy-badge-sky';
+        let badgeText = 'USE';
+        let disabledAttr = '';
+
+        if (selected) {
+          badgeClass = 'toy-badge-amber';
+          badgeText = 'ON';
+        } else if (!unlocked) {
+          if (canAfford) {
+            badgeClass = 'toy-badge-emerald';
+            badgeText = `${rig.cost}`;
+          } else {
+            badgeClass = 'toy-badge-locked';
+            badgeText = `${rig.cost}`;
+            disabledAttr = 'disabled';
+          }
+        }
+
+        return `
+          <button type="button" class="toy-kai-row ${selected ? 'selected' : ''}" data-modal-item="true" data-rig="${rigId}" ${disabledAttr}>
+            <span class="toy-kai-icon">${TOY.rig[rigId]}</span>
+            <span class="toy-kai-info">
+              <span class="toy-kai-title">${rig.name}</span>
+              <span class="toy-kai-sub font-mono-num">H${rig.baseHull} · S${Math.round(rig.speedBonus * 100)} · F${Math.round(rig.fireRateBonus * 100)}</span>
+            </span>
+            <span class="toy-kai-badge ${badgeClass}">${badgeText}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const upgRows = UPGRADE_LIST.map((item) => {
+      const lvl = saveData.upgrades[item.key];
+      const max = getUpgradeMaxLevel(item.key);
+      const maxed = lvl >= max;
+      const cost = getUpgradeCost(item.key, lvl);
+      const canAfford = saveData.shards >= cost;
+
+      let badgeClass = 'toy-badge-locked';
+      let badgeText = `${cost}`;
+      let disabledAttr = 'disabled';
+
+      if (maxed) {
+        badgeClass = 'toy-badge-emerald';
+        badgeText = 'MAX';
+      } else if (canAfford) {
+        badgeClass = 'toy-badge-amber';
+        badgeText = `${cost}`;
+        disabledAttr = '';
+      }
+
+      return `
+        <button type="button" class="toy-kai-row" data-modal-item="true" data-upgrade="${item.key}" ${disabledAttr}>
+          <span class="toy-kai-icon">${TOY.upgrade[item.key]}</span>
+          <span class="toy-kai-info">
+            <span class="toy-kai-title">${item.name}</span>
+            ${renderLevelPips(lvl, max)}
+          </span>
+          <span class="toy-kai-badge ${badgeClass}">${badgeText}</span>
+        </button>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      <div class="toy-kai-sec-label">EXO-RIGS</div>
+      <div class="toy-kai-list">${rigsRows}</div>
+      <div class="toy-kai-sec-label" style="margin-top:8px;">UPGRADES</div>
+      <div class="toy-kai-list">${upgRows}</div>
+    `;
+  } else if (activeTab === 'sectors') {
+    const secRows = SECTOR_THEMES.map((sec, idx) => {
+      const selected = saveData.startingSector === sec.id;
+      return `
+        <button type="button" class="toy-kai-row ${selected ? 'selected' : ''}" data-modal-item="true" data-sector="${sec.id}">
+          <span class="toy-kai-icon">${TOY.sector[sec.id]}</span>
+          <span class="toy-kai-info">
+            <span class="toy-kai-title">0${idx + 1} · ${sec.name.split(' ')[0]}</span>
+            <span class="toy-kai-sub">${sec.bossName}</span>
+          </span>
+          <span class="toy-kai-badge ${selected ? 'toy-badge-amber' : 'toy-badge-sky'}">${selected ? 'ON' : 'GO'}</span>
+        </button>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      <div class="toy-kai-sec-label">SELECT SECTOR</div>
+      <div class="toy-kai-list">${secRows}</div>
+    `;
+  } else {
+    const keys = [
+      ['4 / ◀', '6 / ▶', 'Steer Lanes'],
+      ['2 / ▲', '8 / ▼', 'Jump / Slide'],
+      ['OK / 5', '', 'Fire Cannon'],
+      ['LSK / 1', '', 'Aegis EMP'],
+      ['RSK / 3', '', 'Chrono Slow'],
+      ['End', '', 'Pause / Back'],
+    ];
+    bodyHtml = `
+      <div class="toy-kai-sec-label">KAIOS KEYPAD</div>
+      <div class="toy-kai-list">
+        ${keys
+          .map(
+            ([k1, k2, desc]) => `
+          <div class="toy-kai-keyrow">
+            <span class="toy-keycap-wrap">
+              <span class="toy-keycap">${k1}</span>
+              ${k2 ? `<span class="toy-keycap">${k2}</span>` : ''}
+            </span>
+            <span class="toy-kai-keydesc">${desc}</span>
+          </div>
+        `,
+          )
+          .join('')}
+      </div>
+    `;
   }
 
-  container.classList.remove('hidden');
+  container.innerHTML = `
+    <div class="toy-kai-modal" role="dialog" aria-modal="true" aria-label="Hangar and Sectors">
+      <div class="toy-kai-header">
+        <div class="toy-kai-tabs">${tabs}</div>
+        <div class="toy-shard-pill font-mono-num">
+          ${TOY.shard}
+          <span>${saveData.shards}</span>
+        </div>
+      </div>
+      <div class="toy-kai-body">${bodyHtml}</div>
+      <div class="kaios-softbar">
+        <button type="button" id="modal-soft-left" style="color:#38bdf8;text-align:left;">Tab</button>
+        <button type="button" id="modal-soft-ok" class="font-display" style="color:#fbbf24;font-weight:700;">Select</button>
+        <button type="button" id="modal-soft-right" style="color:#34d399;text-align:right;">Back</button>
+      </div>
+    </div>
+  `;
+
+  wireModalEvents(container, props);
+}
+
+function renderDesktopModal(container, props) {
+  const { activeTab, saveData } = props;
 
   const tabBtns = ['hangar', 'sectors', 'controls']
     .map((tab) => {
       const label =
-        tab === 'hangar' ? (isNativeKai ? 'Hangar' : 'Craft & Upgrades') : tab === 'sectors' ? 'Sectors' : 'Controls';
+        tab === 'hangar' ? 'Craft & Upgrades' : tab === 'sectors' ? 'Sectors' : 'Controls';
       return `<button type="button" class="seg-btn ${activeTab === tab ? 'active-amber' : ''}" data-tab="${tab}">${label}</button>`;
     })
     .join('');
@@ -117,12 +279,12 @@ export function renderWorkshopModal(
         return `
           <div class="item-card ${selected ? 'selected' : ''}">
             <div>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-                <span class="font-display" style="font-weight:700;font-size:${isNativeKai ? '13px' : '16px'};color:#fff;">${rig.name}</span>
-                <span style="width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,0.2);background:${rig.primaryColor};"></span>
+              <div style="display:flex;align-items:center;margin-bottom:8px;">
+                <span style="display:inline-flex;margin-right:10px;">${TOY.rig[rigId]}</span>
+                <span class="font-display" style="font-weight:700;font-size:16px;color:#fff;">${rig.name}</span>
               </div>
-              <p style="margin:0 0 8px;font-size:11px;color:#94a3b8;line-height:1.4;">${rig.subtitle}</p>
-              <div class="font-mono-num" style="font-size:10px;color:#cbd5e1;">
+              <p style="margin:0 0 10px;font-size:12px;color:#cbd5e1;line-height:1.45;">${rig.subtitle}</p>
+              <div class="font-mono-num" style="font-size:11px;color:#fbbf24;">
                 Hull ${rig.baseHull} · Spd ${Math.round(rig.speedBonus * 100)}% · Fire ${Math.round(rig.fireRateBonus * 100)}%
               </div>
             </div>
@@ -149,13 +311,16 @@ export function renderWorkshopModal(
       }
 
       return `
-        <div class="item-card" style="flex-direction:row;align-items:center;padding:${isNativeKai ? '10px' : '14px'};">
-          <div style="min-width:0;margin-right:8px;">
-            <div style="display:flex;align-items:center;">
-              <span style="font-size:${isNativeKai ? '12px' : '14px'};font-weight:600;color:#fff;margin-right:6px;">${item.name}</span>
-              <span class="font-mono-num" style="font-size:11px;color:#fbbf24;">${lvl}/${max}</span>
+        <div class="item-card" style="flex-direction:row;align-items:center;padding:14px;">
+          <div style="display:flex;align-items:center;min-width:0;margin-right:10px;">
+            <span style="display:inline-flex;margin-right:10px;flex-shrink:0;">${TOY.upgrade[item.key]}</span>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;">
+                <span style="font-size:14px;font-weight:700;color:#fff;margin-right:8px;">${item.name}</span>
+                ${renderLevelPips(lvl, max)}
+              </div>
+              <p style="margin:4px 0 0;font-size:11px;color:#94a3b8;">${item.desc}</p>
             </div>
-            <p style="margin:3px 0 0;font-size:11px;color:#94a3b8;">${item.desc}</p>
           </div>
           ${btnHtml}
         </div>
@@ -164,11 +329,11 @@ export function renderWorkshopModal(
 
     bodyHtml = `
       <div>
-        <h3 style="margin:0 0 10px;font-size:13px;font-weight:600;color:#e2e8f0;">Select Exo-Rig</h3>
+        <h3 class="font-display" style="margin:0 0 10px;font-size:14px;font-weight:700;color:#fbbf24;">Select Exo-Rig</h3>
         <div class="grid-3">${rigsHtml}</div>
       </div>
-      <div style="border-top:1px solid #1e293b;padding-top:14px;">
-        <h3 style="margin:0 0 10px;font-size:13px;font-weight:600;color:#e2e8f0;">System Upgrades</h3>
+      <div style="border-top:2px solid #1e293b;padding-top:14px;">
+        <h3 class="font-display" style="margin:0 0 10px;font-size:14px;font-weight:700;color:#38bdf8;">System Upgrades</h3>
         <div class="grid-2">${upgradesHtml}</div>
       </div>
     `;
@@ -178,10 +343,14 @@ export function renderWorkshopModal(
       return `
         <div class="item-card ${selected ? 'selected' : ''}">
           <div>
-            <div style="height:${isNativeKai ? '36px' : '64px'};border-radius:6px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.1);background:linear-gradient(180deg, ${sec.skyTop} 0%, ${sec.skyHorizon} 100%);"></div>
-            <div style="font-size:10px;color:#94a3b8;margin-bottom:2px;">Sector 0${idx + 1}</div>
-            <div class="font-display" style="font-size:${isNativeKai ? '13px' : '16px'};font-weight:700;color:#fff;">${sec.name}</div>
-            <div style="font-size:11px;color:#94a3b8;margin-top:3px;">Guardian: ${sec.bossName}</div>
+            <div style="display:flex;align-items:center;margin-bottom:10px;">
+              <span style="display:inline-flex;margin-right:10px;">${TOY.sector[sec.id]}</span>
+              <div>
+                <div style="font-size:10px;color:#94a3b8;">Sector 0${idx + 1}</div>
+                <div class="font-display" style="font-size:16px;font-weight:700;color:#fff;">${sec.name}</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:#cbd5e1;">Guardian: ${sec.bossName}</div>
           </div>
           <button type="button" class="${selected ? 'btn-primary' : 'btn-secondary'}" style="width:100%;" data-modal-item="true" data-sector="${sec.id}">
             ${selected ? 'Active Sector' : 'Select Sector'}
@@ -192,105 +361,55 @@ export function renderWorkshopModal(
   } else {
     bodyHtml = `
       <div class="grid-2">
-        <div>
-          <h3 class="font-display" style="margin:0 0 10px;font-size:14px;font-weight:700;color:#fff;">KaiOS Keypad Controls</h3>
-          <div style="font-size:11px;display:flex;flex-direction:column;">
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">D-Pad Left / Right (4 / 6)</span>
-              <span>Strafe Lanes</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">D-Pad Up / Down (2 / 8)</span>
-              <span>Jump / Slide</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">Center OK Key (5)</span>
-              <span>Fire Cannon</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">Soft Left Key (1)</span>
-              <span>Aegis EMP Pulse</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">Soft Right Key (3)</span>
-              <span>Chrono Slow</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;">
-              <span style="color:#94a3b8;">Back / End Key</span>
-              <span>Pause / Back</span>
-            </div>
+        <div class="item-card">
+          <h3 class="font-display" style="margin:0 0 10px;font-size:14px;font-weight:700;color:#fbbf24;">KaiOS Keypad Controls</h3>
+          <div style="font-size:12px;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">D-Pad Left / Right (4 / 6)</span><span>Strafe Lanes</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">D-Pad Up / Down (2 / 8)</span><span>Jump / Slide</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">Center OK Key (5)</span><span>Fire Cannon</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">Soft Left Key (1)</span><span>Aegis EMP Pulse</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">Soft Right Key (3)</span><span>Chrono Slow</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;"><span style="color:#94a3b8;">Back / End Key</span><span>Pause / Back</span></div>
           </div>
         </div>
-        ${
-          isNativeKai
-            ? ''
-            : `
-        <div>
-          <h3 class="font-display" style="margin:0 0 10px;font-size:14px;font-weight:700;color:#fff;">Desktop Keyboard</h3>
-          <div style="font-size:11px;display:flex;flex-direction:column;">
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">Shift Lanes</span>
-              <span class="font-mono-num">Left / Right or A / D</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">Jump & Double-Jump Glide</span>
-              <span class="font-mono-num">Up or W</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">Slide / Fast Dive</span>
-              <span class="font-mono-num">Down or S</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">Fire Pulse Cannon</span>
-              <span class="font-mono-num">Space or Enter</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;">
-              <span style="color:#94a3b8;">Aegis EMP Pulse</span>
-              <span class="font-mono-num">SoftLeft or Q</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;">
-              <span style="color:#94a3b8;">Chrono Slow</span>
-              <span class="font-mono-num">SoftRight or E</span>
-            </div>
+        <div class="item-card">
+          <h3 class="font-display" style="margin:0 0 10px;font-size:14px;font-weight:700;color:#38bdf8;">Desktop Keyboard</h3>
+          <div style="font-size:12px;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">Shift Lanes</span><span class="font-mono-num">Left / Right or A / D</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">Jump &amp; Double-Jump</span><span class="font-mono-num">Up or W</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">Slide / Fast Dive</span><span class="font-mono-num">Down or S</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">Fire Pulse Cannon</span><span class="font-mono-num">Space or Enter</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;"><span style="color:#94a3b8;">Aegis EMP Pulse</span><span class="font-mono-num">SoftLeft or Q</span></div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;"><span style="color:#94a3b8;">Chrono Slow</span><span class="font-mono-num">SoftRight or E</span></div>
           </div>
-        </div>`
-        }
+        </div>
       </div>
     `;
   }
 
   container.innerHTML = `
-    <div class="modal-wide ${isNativeKai ? 'modal-kai-full' : ''}" role="dialog" aria-modal="true" aria-label="Workshop and Sectors">
-      <div class="modal-header" style="${isNativeKai ? 'padding:8px 10px;' : ''}">
+    <div class="modal-wide" role="dialog" aria-modal="true" aria-label="Workshop and Sectors">
+      <div class="modal-header">
         <div style="display:flex;align-items:center;flex-wrap:wrap;">
-          ${isNativeKai ? '' : '<h2 class="font-display" style="margin:0 16px 0 0;font-size:18px;font-weight:700;color:#fff;white-space:nowrap;">Workshop & Sectors</h2>'}
+          <h2 class="font-display" style="margin:0 16px 0 0;font-size:18px;font-weight:700;color:#fff;white-space:nowrap;">Workshop &amp; Sectors</h2>
           <div class="segmented-group">${tabBtns}</div>
         </div>
         <div style="display:flex;align-items:center;">
-          <div class="font-mono-num" style="font-size:11px;color:#cbd5e1;white-space:nowrap;margin-right:${isNativeKai ? '0' : '12px'};">
-            <span style="color:#94a3b8;margin-right:3px;">Shards:</span>
-            <strong style="color:#38bdf8;">${saveData.shards}</strong>
+          <div class="toy-shard-pill font-mono-num" style="margin-right:12px;">
+            ${TOY.shard}
+            <span>${saveData.shards}</span>
           </div>
-          ${
-            isNativeKai
-              ? ''
-              : `<button type="button" id="modal-close-btn" aria-label="Close" style="padding:6px;border-radius:8px;color:#94a3b8;">${ICONS.close}</button>`
-          }
+          <button type="button" id="modal-close-btn" aria-label="Close" style="padding:2px;display:inline-flex;">${ICONS.close}</button>
         </div>
       </div>
-      <div class="modal-body" style="${isNativeKai ? 'padding:10px;flex:1;' : ''}">${bodyHtml}</div>
-      ${
-        isNativeKai
-          ? `<div class="kaios-softbar">
-              <button type="button" id="modal-soft-left" style="color:#38bdf8;">Tab</button>
-              <button type="button" id="modal-soft-ok" class="font-display" style="color:#fbbf24;font-weight:700;">Select</button>
-              <button type="button" id="modal-soft-right" style="color:#34d399;">Back</button>
-            </div>`
-          : ''
-      }
+      <div class="modal-body">${bodyHtml}</div>
     </div>
   `;
 
+  wireModalEvents(container, props);
+}
+
+function wireModalEvents(container, { activeTab, onTabChange, onSelectOrBuyRig, onUpgrade, onSelectSector, onClose }) {
   container.querySelector('#modal-close-btn')?.addEventListener('click', onClose);
   container.querySelector('#modal-soft-right')?.addEventListener('click', onClose);
   container.querySelector('#modal-soft-left')?.addEventListener('click', () => {
@@ -329,5 +448,20 @@ export function renderWorkshopModal(
   if (focusables.length > 0) {
     modalFocusIdx = Math.min(modalFocusIdx, focusables.length - 1);
     applyModalFocus(focusables);
+  }
+}
+
+export function renderWorkshopModal(container, props) {
+  if (!props.activeTab) {
+    container.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+
+  container.classList.remove('hidden');
+  if (props.isNativeKai) {
+    renderKaiNativeModal(container, props);
+  } else {
+    renderDesktopModal(container, props);
   }
 }

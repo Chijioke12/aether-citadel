@@ -140,50 +140,59 @@ button:focus-visible,
 
 .btn-primary {
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--accent-amber);
   color: #090d16;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 150ms ease;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #090d16;
+  transition: background-color 120ms ease, transform 80ms ease;
 }
 
 .btn-primary:hover {
   background: var(--accent-amber-hover);
 }
 
+.btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090d16;
+}
+
 .btn-secondary {
-  padding: 10px 16px;
-  border-radius: 8px;
-  background: var(--bg-elevated);
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: #2563eb;
   color: #fff;
-  border: 1px solid var(--border-strong);
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #090d16;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
-  transition: background-color 150ms ease;
+  transition: background-color 120ms ease;
 }
 
 .btn-secondary:hover {
-  background: #334155;
+  background: #3b82f6;
 }
 
 .btn-ghost {
-  padding: 10px 16px;
-  border-radius: 8px;
-  background: #090d16;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: #1e293b;
   color: var(--text-secondary);
-  border: 1px solid #1e293b;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #090d16;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
-  transition: background-color 150ms ease;
+  transition: background-color 120ms ease;
 }
 
 .btn-ghost:hover {
-  background: #1e293b;
+  background: #334155;
 }
 
 /* Menu Top-Left Anchor */
@@ -203,6 +212,7 @@ button:focus-visible,
   font-weight: 700;
   line-height: 1.1;
   color: #fff;
+  text-shadow: 0 3px 0 #090d16;
 }
 
 @media (min-width: 768px) {
@@ -215,22 +225,38 @@ button:focus-visible,
   margin: 8px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: rgba(241, 245, 249, 0.9);
+  color: rgba(248, 250, 252, 0.95);
   max-width: 360px;
+  text-shadow: 0 2px 0 rgba(9, 13, 22, 0.8);
 }
 
 .menu-meta-line {
   margin-top: 12px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--text-secondary);
 }
 
-.menu-meta-line > span {
+.toy-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: #172554;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), 0 2px 0 #090d16;
+  color: #fff;
+  font-weight: 700;
   margin-right: 8px;
+  margin-bottom: 4px;
+}
+
+.toy-stat-chip svg {
+  margin-right: 5px;
 }
 
 /* Collapsible Bottom Control Dock */
@@ -256,12 +282,12 @@ button:focus-visible,
   align-items: center;
   padding: 5px 14px;
   font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: rgba(9, 13, 22, 0.92);
-  border: 1px solid var(--border-subtle);
+  font-weight: 700;
+  color: #fff;
+  background: #1e293b;
+  border: 2px solid #090d16;
   border-bottom: none;
-  border-radius: 8px 8px 0 0;
+  border-radius: 10px 10px 0 0;
   white-space: nowrap;
 }
 
@@ -270,7 +296,7 @@ button:focus-visible,
 }
 
 .dock-toggle-btn:hover {
-  color: #fff;
+  color: #fbbf24;
 }
 
 .bottom-dock {
@@ -279,10 +305,10 @@ button:focus-visible,
   align-items: center;
   justify-content: center;
   padding: 6px 10px;
-  background: rgba(9, 13, 22, 0.92);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+  background: #0f172a;
+  border: 2px solid #090d16;
+  border-radius: 14px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 5px 0 #090d16;
 }
 
 .bottom-dock > * {
@@ -293,16 +319,16 @@ button:focus-visible,
   display: flex;
   align-items: center;
   padding: 4px;
-  background: var(--bg-panel);
-  border: 1px solid #1e293b;
-  border-radius: 8px;
+  background: #090d16;
+  border: 2px solid #1e293b;
+  border-radius: 10px;
 }
 
 .seg-btn {
   padding: 5px 10px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--text-secondary);
   white-space: nowrap;
   margin: 0 2px;
@@ -316,13 +342,13 @@ button:focus-visible,
 .seg-btn.active-amber {
   background: var(--accent-amber);
   color: #090d16;
-  font-weight: 700;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
 .seg-btn.active-sky {
   background: var(--accent-sky);
   color: #090d16;
-  font-weight: 700;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
 .seg-btn.locked {
@@ -333,11 +359,12 @@ button:focus-visible,
   display: inline-flex;
   align-items: center;
   padding: 7px 12px;
-  border-radius: 8px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: #1e293b;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #090d16;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
 }
@@ -347,7 +374,7 @@ button:focus-visible,
 }
 
 .dock-icon-btn:hover {
-  background: var(--bg-elevated);
+  background: #334155;
 }
 
 /* In-Game HUD */
@@ -357,9 +384,9 @@ button:focus-visible,
   left: 0;
   right: 0;
   z-index: 20;
-  padding: 12px 20px;
-  background: rgba(9, 13, 22, 0.82);
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 10px 18px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 2px solid #090d16;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -371,17 +398,17 @@ button:focus-visible,
 }
 
 .hull-seg {
-  width: 20px;
-  height: 10px;
-  border-radius: 2px;
+  width: 22px;
+  height: 12px;
+  border-radius: 4px;
   background: #1e293b;
-  border: 1px solid #334155;
-  margin-right: 5px;
+  border: 2px solid #090d16;
+  margin-right: 4px;
 }
 
 .hull-seg.filled {
   background: var(--accent-amber);
-  border-color: var(--accent-amber);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4);
 }
 
 .hud-sector-meta {
@@ -412,10 +439,10 @@ button:focus-visible,
 
 .progress-track {
   width: 100%;
-  height: 7px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: 2px;
+  height: 10px;
+  background: #090d16;
+  border: 2px solid #090d16;
+  border-radius: 5px;
   overflow: hidden;
 }
 
@@ -447,9 +474,10 @@ button:focus-visible,
   transform: translateX(-50%);
   z-index: 15;
   padding: 8px 18px;
-  background: rgba(9, 13, 22, 0.92);
-  border: 1px solid rgba(245, 158, 11, 0.55);
-  border-radius: 8px;
+  background: #1e293b;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #090d16;
+  border-radius: 10px;
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
@@ -474,32 +502,32 @@ button:focus-visible,
   pointer-events: auto;
   min-width: 142px;
   padding: 10px 14px;
-  border-radius: 8px;
-  background: rgba(9, 13, 22, 0.9);
-  border: 1px solid #1e293b;
+  border-radius: 12px;
+  background: #0f172a;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 4px 0 #090d16;
   text-align: left;
   transition: border-color 150ms ease;
 }
 
 .softkey-btn.ready-sky {
-  border-color: var(--accent-sky);
+  background: #0c4a6e;
 }
 
 .softkey-btn.ready-emerald {
-  border-color: var(--accent-emerald);
+  background: #064e3b;
 }
 
 .softkey-btn.active-amber {
-  border-color: var(--accent-amber);
-  background: rgba(245, 158, 11, 0.16);
+  background: #78350f;
 }
 
 .softkey-bar {
   width: 100%;
-  height: 4px;
+  height: 6px;
   margin-top: 6px;
-  background: #1e293b;
-  border-radius: 2px;
+  background: #090d16;
+  border-radius: 3px;
   overflow: hidden;
 }
 
@@ -508,9 +536,10 @@ button:focus-visible,
   display: flex;
   align-items: center;
   padding: 6px;
-  background: rgba(9, 13, 22, 0.88);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  background: #0f172a;
+  border: 2px solid #090d16;
+  box-shadow: 0 4px 0 #090d16;
+  border-radius: 14px;
 }
 
 .touch-pad > * {
@@ -526,8 +555,10 @@ button:focus-visible,
 .touch-btn {
   width: 44px;
   height: 44px;
-  border-radius: 8px;
-  background: var(--bg-panel);
+  border-radius: 10px;
+  background: #1e293b;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), 0 3px 0 #090d16;
   color: #fff;
   display: flex;
   align-items: center;
@@ -550,50 +581,87 @@ button:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(9, 13, 22, 0.78);
+  background: rgba(9, 13, 22, 0.72);
   padding: 16px;
 }
 
 .dialog-card {
   width: 100%;
   max-width: 420px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  background: #0f172a;
+  border: 3px solid #090d16;
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 6px 0 #090d16;
 }
 
 .modal-wide {
   width: 100%;
   max-width: 760px;
   max-height: 88vh;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  background: #0f172a;
+  border: 3px solid #090d16;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 6px 0 #090d16;
 }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
-  border-bottom: 1px solid #1e293b;
+  padding: 14px 20px;
+  background: #172554;
+  border-bottom: 2px solid #090d16;
 }
 
 .modal-body {
-  padding: 24px;
+  padding: 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
 
 .modal-body > * + * {
-  margin-top: 22px;
+  margin-top: 18px;
+}
+
+.toy-shard-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 2px solid #090d16;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.toy-shard-pill svg {
+  margin-right: 4px;
+}
+
+.toy-pip-row {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.toy-pip {
+  width: 10px;
+  height: 6px;
+  border-radius: 2px;
+  background: #090d16;
+  border: 1px solid #334155;
+  margin-right: 3px;
+}
+
+.toy-pip.filled {
+  background: #fbbf24;
+  border-color: #090d16;
 }
 
 /* Firefox 48 safe Flexbox multi-column grids (no CSS Grid dependency) */
@@ -634,10 +702,11 @@ button:focus-visible,
 }
 
 .item-card {
-  padding: 16px;
-  border-radius: 10px;
-  background: rgba(9, 13, 22, 0.72);
-  border: 1px solid #1e293b;
+  padding: 14px;
+  border-radius: 12px;
+  background: #1e293b;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 4px 0 #090d16;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -648,8 +717,8 @@ button:focus-visible,
 }
 
 .item-card.selected {
-  background: var(--bg-elevated);
-  border-color: var(--accent-amber);
+  background: #1e3a8a;
+  border-color: #fbbf24;
 }
 
 /* KaiOS Keypad Simulator (Firefox 48 Flexbox safe) */
@@ -698,14 +767,14 @@ button:focus-visible,
 
 .kaios-handset {
   width: 308px;
-  background: #0f172a;
-  border: 2px solid #334155;
+  background: #1e293b;
+  border: 3px solid #090d16;
   border-radius: 36px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 12px 0 #090d16;
   flex-shrink: 0;
 }
 
@@ -713,16 +782,17 @@ button:focus-visible,
   width: 56px;
   height: 6px;
   border-radius: 999px;
-  background: #334155;
+  background: #090d16;
   margin-bottom: 12px;
 }
 
 .kaios-screen-frame {
+  position: relative;
   width: 264px;
   height: 336px;
   background: #090d16;
-  border: 2px solid #1e293b;
-  border-radius: 8px;
+  border: 3px solid #090d16;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -738,14 +808,14 @@ button:focus-visible,
 
 .kaios-softbar {
   height: 28px;
-  background: #090d16;
-  border-top: 1px solid #1e293b;
+  background: #172554;
+  border-top: 2px solid #090d16;
   padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -772,11 +842,12 @@ button:focus-visible,
 
 .kaios-hw-btn {
   height: 28px;
-  border-radius: 6px;
-  background: #1e293b;
-  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #090d16;
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -800,9 +871,10 @@ button:focus-visible,
 .kaios-side-btn {
   width: 44px;
   height: 40px;
-  border-radius: 8px;
-  background: #1e293b;
-  border: 1px solid #475569;
+  border-radius: 10px;
+  background: #0f172a;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #090d16;
   font-size: 10px;
   font-weight: 700;
   display: flex;
@@ -817,9 +889,10 @@ button:focus-visible,
 .kaios-dpad {
   width: 112px;
   height: 96px;
-  background: #1e293b;
-  border: 1px solid #475569;
-  border-radius: 16px;
+  background: #0f172a;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #090d16;
+  border-radius: 18px;
   padding: 4px;
   display: flex;
   flex-wrap: wrap;
@@ -833,8 +906,9 @@ button:focus-visible,
 }
 
 .dpad-dir {
-  border-radius: 4px;
-  background: rgba(51, 65, 85, 0.75);
+  border-radius: 6px;
+  background: #334155;
+  border: 1px solid #090d16;
   color: #e2e8f0;
   display: flex;
   align-items: center;
@@ -851,8 +925,9 @@ button:focus-visible,
 }
 
 .dpad-ok {
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--accent-amber);
+  border: 2px solid #090d16;
   color: #090d16;
   font-family: var(--font-display);
   font-size: 11px;
@@ -876,9 +951,10 @@ button:focus-visible,
   width: calc(33.333% - 6px);
   margin: 3px;
   height: 28px;
-  border-radius: 6px;
-  background: rgba(30, 41, 59, 0.9);
-  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 0 #090d16;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -895,7 +971,7 @@ button:focus-visible,
   background: #334155;
 }
 
-/* Native KaiOS 2.5 Fullscreen Shell (Simulator Hidden) */
+/* Native KaiOS 2.5 Fullscreen Shell & Toy Graphics UI (240x320 native) */
 .kai-native-shell {
   position: relative;
   width: 100%;
@@ -909,35 +985,284 @@ button:focus-visible,
 .kai-native-viewport {
   position: relative;
   flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   overflow: hidden;
+}
+
+.toy-kai-title-card {
+  background: #172554;
+  border: 2px solid #090d16;
+  border-radius: 10px;
+  padding: 6px 8px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #090d16;
+}
+
+.toy-kai-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.toy-kai-meta-item {
+  display: inline-flex;
+  align-items: center;
+  color: #f8fafc;
+}
+
+.toy-kai-meta-item svg {
+  margin-right: 3px;
 }
 
 .kai-menu-list {
   display: flex;
   flex-direction: column;
-  background: rgba(9, 13, 22, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 6px;
-  padding: 6px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid #090d16;
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 3px 0 #090d16;
 }
 
 .kai-menu-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 8px;
-  border-radius: 4px;
+  padding: 4px 7px;
+  border-radius: 7px;
   font-size: 11px;
+  font-weight: 700;
   color: #cbd5e1;
   text-align: left;
+  border: 2px solid transparent;
+  margin-bottom: 2px;
+}
+
+.kai-menu-item:last-child {
+  margin-bottom: 0;
+}
+
+.kai-menu-item-left {
+  display: inline-flex;
+  align-items: center;
+}
+
+.kai-menu-item-left svg {
+  margin-right: 6px;
+  width: 16px;
+  height: 16px;
 }
 
 .kai-menu-item.active {
-  background: #f59e0b;
+  background: #fbbf24;
   color: #090d16;
+  border-color: #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.toy-kai-state-card {
+  width: 100%;
+  background: #172554;
+  border: 2px solid #090d16;
+  border-radius: 12px;
+  padding: 12px 10px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #090d16;
+}
+
+/* Native 240x320 KaiOS Hangar / Sectors / Controls Modal */
+.toy-kai-sim-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  background: #0f172a;
+}
+
+.toy-kai-modal {
+  width: 100%;
+  height: 100%;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.toy-kai-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 6px;
+  background: #172554;
+  border-bottom: 2px solid #090d16;
+  flex-shrink: 0;
+}
+
+.toy-kai-tabs {
+  display: flex;
+  align-items: center;
+}
+
+.toy-kai-tab {
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 11px;
   font-weight: 700;
+  color: #cbd5e1;
+  background: #0f172a;
+  border: 2px solid #090d16;
+  margin-right: 4px;
+}
+
+.toy-kai-tab.active {
+  background: #fbbf24;
+  color: #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+.toy-kai-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.toy-kai-sec-label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.toy-kai-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.toy-kai-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 5px 6px;
+  margin-bottom: 5px;
+  border-radius: 9px;
+  background: #1e293b;
+  border: 2px solid #090d16;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 2px 0 #090d16;
+  text-align: left;
+}
+
+.toy-kai-row.selected {
+  background: #1e3a8a;
+}
+
+.toy-kai-row.kai-focused {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 1px #fbbf24, 0 2px 0 #090d16;
+}
+
+.toy-kai-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 7px;
+}
+
+.toy-kai-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.toy-kai-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toy-kai-sub {
+  font-size: 9px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toy-kai-badge {
+  flex-shrink: 0;
+  margin-left: 6px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 2px solid #090d16;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.toy-badge-amber {
+  background: #fbbf24;
+  color: #090d16;
+}
+
+.toy-badge-sky {
+  background: #38bdf8;
+  color: #090d16;
+}
+
+.toy-badge-emerald {
+  background: #34d399;
+  color: #090d16;
+}
+
+.toy-badge-locked {
+  background: #334155;
+  color: #94a3b8;
+}
+
+.toy-kai-keyrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 7px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  background: #1e293b;
+  border: 2px solid #090d16;
+}
+
+.toy-keycap-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.toy-keycap {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #0f172a;
+  border: 1.5px solid #090d16;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-right: 3px;
+}
+
+.toy-kai-keydesc {
+  font-size: 10px;
+  font-weight: 600;
+  color: #f8fafc;
 }
 
 .kai-focused {
@@ -946,11 +1271,8 @@ button:focus-visible,
 }
 
 .modal-kai-full {
-  max-width: 100% !important;
-  max-height: 100% !important;
-  width: 100%;
-  height: 100%;
-  border-radius: 0 !important;
-  border: none !important;
+  padding: 0 !important;
+  background: #0f172a !important;
 }
+
 

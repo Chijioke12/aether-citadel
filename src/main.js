@@ -11,7 +11,7 @@ import {
   RIG_SPECS,
   SECTOR_THEMES,
 } from './game/storage.js';
-import { ICONS } from './ui/icons.js';
+import { ICONS, TOY } from './ui/icons.js';
 import { handleModalKey, renderWorkshopModal, resetModalFocus } from './ui/modal.js';
 
 const root = document.getElementById('root');
@@ -83,18 +83,24 @@ root.innerHTML = `
 
         <div id="kns-banner" class="hidden" style="position:absolute;top:48px;left:50%;transform:translateX(-50%);padding:4px 10px;background:rgba(9,13,22,0.9);border:1px solid rgba(245,158,11,0.6);border-radius:6px;font-family:var(--font-display);font-size:11px;font-weight:700;color:#fcd34d;white-space:nowrap;pointer-events:none;"></div>
 
-        <div id="kns-menu-overlay" style="position:absolute;top:0;right:0;bottom:0;left:0;padding:10px;background:rgba(9,13,22,0.52);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;">
-          <div>
-            <h1 class="font-display" style="margin:0;font-size:18px;font-weight:700;color:#fff;line-height:1.15;">Aether Citadel</h1>
-            <div id="kns-menu-meta" class="font-mono-num" style="font-size:10px;color:#cbd5e1;margin-top:3px;"></div>
+        <div id="kns-menu-overlay" style="position:absolute;top:0;right:0;bottom:0;left:0;padding:8px;background:rgba(9,13,22,0.44);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;">
+          <div class="toy-kai-title-card">
+            <h1 class="font-display" style="margin:0;font-size:17px;font-weight:700;color:#fff;line-height:1.1;text-shadow:0 2px 0 #090d16;">Aether Citadel</h1>
+            <div class="toy-kai-meta-row font-mono-num">
+              <span class="toy-kai-meta-item">${TOY.trophy}<span id="kns-best">0</span></span>
+              <span class="toy-kai-meta-item" style="color:#7dd3fc;">${TOY.shard}<span id="kns-shards">0</span></span>
+            </div>
           </div>
           <div id="kns-menu-list" class="kai-menu-list"></div>
         </div>
 
         <div id="kns-state-overlay" class="hidden" style="position:absolute;top:0;right:0;bottom:0;left:0;padding:12px;background:rgba(9,13,22,0.56);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;">
-          <div id="kns-state-title" class="font-display" style="font-size:18px;font-weight:700;color:#fff;"></div>
-          <div id="kns-state-sub" class="font-mono-num" style="font-size:12px;color:#fbbf24;margin-top:4px;"></div>
-          <div id="kns-state-hint" style="font-size:11px;color:#94a3b8;margin-top:8px;"></div>
+          <div class="toy-kai-state-card">
+            <div id="kns-state-icon" style="display:inline-flex;margin-bottom:4px;">${TOY.trophy}</div>
+            <div id="kns-state-title" class="font-display" style="font-size:16px;font-weight:700;color:#fff;"></div>
+            <div id="kns-state-sub" class="font-mono-num" style="font-size:11px;color:#fbbf24;margin-top:4px;"></div>
+            <div id="kns-state-hint" style="font-size:10px;color:#cbd5e1;margin-top:6px;"></div>
+          </div>
         </div>
       </div>
 
@@ -128,7 +134,7 @@ root.innerHTML = `
             <div class="kaios-viewport">
               <div id="kaios-screen-mount" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;"></div>
 
-              <div id="kai-hud-top" class="hidden" style="position:absolute;top:0;left:0;right:0;padding:5px 8px;background:rgba(9,13,22,0.86);border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:space-between;font-size:11px;pointer-events:none;">
+              <div id="kai-hud-top" class="hidden" style="position:absolute;top:0;left:0;right:0;padding:5px 8px;background:rgba(9,13,22,0.86);border-bottom:2px solid #090d16;display:flex;align-items:center;justify-content:space-between;font-size:11px;pointer-events:none;">
                 <div id="kai-hull-strip" style="display:flex;align-items:center;"></div>
                 <div class="font-mono-num" style="font-weight:700;color:#fff;">
                   <span id="kai-score">0</span><span id="kai-mult" style="color:#fbbf24;margin-left:4px;">×1</span>
@@ -142,22 +148,24 @@ root.innerHTML = `
                 </div>
               </div>
 
-              <div id="kai-menu-overlay" style="position:absolute;top:0;right:0;bottom:0;left:0;padding:12px;background:rgba(9,13,22,0.62);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;">
-                <div>
-                  <div style="font-size:10px;font-weight:600;color:#fbbf24;">KaiOS 3D Cel-Shaded</div>
-                  <h1 class="font-display" style="margin:2px 0 0;font-size:20px;font-weight:700;color:#fff;line-height:1.15;">Aether Citadel</h1>
+              <div id="kai-menu-overlay" style="position:absolute;top:0;right:0;bottom:0;left:0;padding:9px;background:rgba(9,13,22,0.44);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;">
+                <div class="toy-kai-title-card">
+                  <h1 class="font-display" style="margin:0;font-size:18px;font-weight:700;color:#fff;line-height:1.1;text-shadow:0 2px 0 #090d16;">Aether Citadel</h1>
+                  <div class="toy-kai-meta-row font-mono-num">
+                    <span class="toy-kai-meta-item">${TOY.trophy}<span id="kai-menu-best">0</span></span>
+                    <span class="toy-kai-meta-item" style="color:#7dd3fc;">${TOY.shard}<span id="kai-menu-shards">0</span></span>
+                  </div>
                 </div>
-                <div style="font-size:11px;background:rgba(9,13,22,0.82);padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;">
-                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="color:#94a3b8;">Sector</span><span id="kai-menu-sector" style="font-weight:600;color:#fff;"></span></div>
-                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="color:#94a3b8;">Best Score</span><span id="kai-menu-best" class="font-mono-num" style="color:#fcd34d;">0</span></div>
-                  <div style="display:flex;justify-content:space-between;"><span style="color:#94a3b8;">Shards</span><span id="kai-menu-shards" class="font-mono-num" style="color:#7dd3fc;">0</span></div>
-                </div>
+                <div id="kai-menu-summary" class="kai-menu-list"></div>
               </div>
 
               <div id="kai-state-overlay" class="hidden" style="position:absolute;top:0;right:0;bottom:0;left:0;padding:12px;background:rgba(9,13,22,0.56);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;">
-                <div id="kai-state-title" class="font-display" style="font-size:18px;font-weight:700;color:#fff;"></div>
-                <div id="kai-state-sub" class="font-mono-num" style="font-size:13px;color:#fbbf24;margin-top:4px;"></div>
-                <div id="kai-state-hint" style="font-size:11px;color:#94a3b8;margin-top:8px;"></div>
+                <div class="toy-kai-state-card">
+                  <div id="kai-state-icon" style="display:inline-flex;margin-bottom:4px;">${TOY.trophy}</div>
+                  <div id="kai-state-title" class="font-display" style="font-size:16px;font-weight:700;color:#fff;"></div>
+                  <div id="kai-state-sub" class="font-mono-num" style="font-size:11px;color:#fbbf24;margin-top:4px;"></div>
+                  <div id="kai-state-hint" style="font-size:10px;color:#cbd5e1;margin-top:6px;"></div>
+                </div>
               </div>
             </div>
 
@@ -166,6 +174,8 @@ root.innerHTML = `
               <button type="button" id="kai-soft-center" class="font-display" style="color:#fbbf24;font-weight:700;"></button>
               <button type="button" id="kai-soft-right" style="color:#34d399;max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;"></button>
             </div>
+
+            <div id="kai-sim-modal" class="toy-kai-sim-overlay hidden"></div>
           </div>
 
           <div class="kaios-keypad">
@@ -271,7 +281,7 @@ root.innerHTML = `
             <div style="font-size:11px;margin-top:3px;">
               <span id="fs-mult" style="color:#fbbf24;">×1</span>
               <span style="color:#64748b;margin:0 4px;">·</span>
-              <span id="fs-shards" style="color:#38bdf8;">0 Shards</span>
+              <span style="display:inline-flex;align-items:center;color:#38bdf8;">${TOY.shard}<span id="fs-shards" style="margin-left:4px;">0</span></span>
             </div>
           </div>
           <button type="button" id="fs-pause-btn" aria-label="Pause Game" class="dock-icon-btn" style="padding:8px;">
@@ -372,6 +382,7 @@ const els = {
   fsPauseOverlay: document.getElementById('fs-pause-overlay'),
   fsGameoverOverlay: document.getElementById('fs-gameover-overlay'),
   workshopModal: document.getElementById('workshop-modal'),
+  kaiSimModal: document.getElementById('kai-sim-modal'),
   menuMetaLine: document.getElementById('menu-meta-line'),
   bottomDockWrap: document.getElementById('bottom-dock-wrap'),
   dockToggleBtn: document.getElementById('dock-toggle-btn'),
@@ -417,9 +428,11 @@ const els = {
   knsBossHpFill: document.getElementById('kns-boss-hp-fill'),
   knsBanner: document.getElementById('kns-banner'),
   knsMenuOverlay: document.getElementById('kns-menu-overlay'),
-  knsMenuMeta: document.getElementById('kns-menu-meta'),
+  knsBest: document.getElementById('kns-best'),
+  knsShards: document.getElementById('kns-shards'),
   knsMenuList: document.getElementById('kns-menu-list'),
   knsStateOverlay: document.getElementById('kns-state-overlay'),
+  knsStateIcon: document.getElementById('kns-state-icon'),
   knsStateTitle: document.getElementById('kns-state-title'),
   knsStateSub: document.getElementById('kns-state-sub'),
   knsStateHint: document.getElementById('kns-state-hint'),
@@ -436,10 +449,11 @@ const els = {
   kaiBossName: document.getElementById('kai-boss-name'),
   kaiBossHpFill: document.getElementById('kai-boss-hp-fill'),
   kaiMenuOverlay: document.getElementById('kai-menu-overlay'),
-  kaiMenuSector: document.getElementById('kai-menu-sector'),
   kaiMenuBest: document.getElementById('kai-menu-best'),
   kaiMenuShards: document.getElementById('kai-menu-shards'),
+  kaiMenuSummary: document.getElementById('kai-menu-summary'),
   kaiStateOverlay: document.getElementById('kai-state-overlay'),
+  kaiStateIcon: document.getElementById('kai-state-icon'),
   kaiStateTitle: document.getElementById('kai-state-title'),
   kaiStateSub: document.getElementById('kai-state-sub'),
   kaiStateHint: document.getElementById('kai-state-hint'),
@@ -512,24 +526,38 @@ function getModalProps() {
   };
 }
 
+function getActiveModalContainer() {
+  if (nativeKaiDevice) return els.workshopModal;
+  if (saveData.viewMode === 'kaios') return els.kaiSimModal;
+  return els.workshopModal;
+}
+
 function renderModal() {
-  renderWorkshopModal(els.workshopModal, getModalProps());
+  const activeContainer = getActiveModalContainer();
+  const inactiveContainer =
+    activeContainer === els.kaiSimModal ? els.workshopModal : els.kaiSimModal;
+  inactiveContainer.classList.add('hidden');
+  inactiveContainer.innerHTML = '';
+  els.workshopModal.classList.toggle('modal-kai-full', nativeKaiDevice);
+  renderWorkshopModal(activeContainer, getModalProps());
 }
 
 function renderNativeKaiMenu() {
-  const rigName = RIG_SPECS[saveData.selectedRig].name;
+  const rigName = RIG_SPECS[saveData.selectedRig].name.split(' ')[0];
   const secName = getSectorById(saveData.startingSector).name.split(' ')[0];
+  const soundIcon = saveData.muted ? ICONS.volumeOff : ICONS.volumeOn;
   const items = [
-    { label: 'Launch Run', value: 'GO' },
-    { label: 'Craft', value: rigName },
-    { label: 'Sector', value: secName },
-    { label: 'Audio', value: saveData.muted ? 'Off' : 'On' },
+    { icon: TOY.play, label: 'Launch', value: 'GO' },
+    { icon: TOY.rig[saveData.selectedRig], label: 'Craft', value: rigName },
+    { icon: TOY.sector[saveData.startingSector], label: 'Sector', value: secName },
+    { icon: soundIcon, label: 'Audio', value: saveData.muted ? 'Off' : 'On' },
   ];
-  els.knsMenuMeta.textContent = `Best ${saveData.highScore.toLocaleString()} · ${saveData.shards} Shards`;
+  els.knsBest.textContent = saveData.highScore.toLocaleString();
+  els.knsShards.textContent = String(saveData.shards);
   els.knsMenuList.innerHTML = items
     .map(
       (it, idx) =>
-        `<div class="kai-menu-item ${idx === kaiMenuIndex ? 'active' : ''}"><span>${it.label}</span><span>${it.value}</span></div>`,
+        `<div class="kai-menu-item ${idx === kaiMenuIndex ? 'active' : ''}"><span class="kai-menu-item-left">${it.icon}<span>${it.label}</span></span><span>${it.value}</span></div>`,
     )
     .join('');
 }
@@ -556,11 +584,9 @@ function renderStaticUi() {
   }
 
   els.menuMetaLine.innerHTML = `
-    <span>Best ${saveData.highScore.toLocaleString()}</span>
-    <span aria-hidden="true">·</span>
-    <span>${saveData.shards} Shards</span>
-    <span aria-hidden="true">·</span>
-    <span>${saveData.bossesDefeated} Guardians</span>
+    <span class="toy-stat-chip">${TOY.trophy}<span>Best ${saveData.highScore.toLocaleString()}</span></span>
+    <span class="toy-stat-chip" style="color:#7dd3fc;">${TOY.shard}<span>${saveData.shards} Shards</span></span>
+    <span class="toy-stat-chip" style="color:#fcd34d;"><span>${saveData.bossesDefeated} Guardians</span></span>
   `;
 
   els.bottomDockWrap.classList.toggle('collapsed', dockCollapsed);
@@ -632,7 +658,7 @@ function renderHud() {
     if (isPlaying) {
       let kh = '';
       for (let i = 0; i < hud.maxHull; i++) {
-        kh += `<span style="width:10px;height:8px;border-radius:2px;margin-right:3px;background:${i < hud.hull ? '#fbbf24' : '#334155'};"></span>`;
+        kh += `<span style="width:11px;height:9px;border-radius:3px;border:2px solid #090d16;margin-right:3px;background:${i < hud.hull ? '#fbbf24' : '#334155'};"></span>`;
       }
       els.knsHullStrip.innerHTML = kh;
       els.knsScore.textContent = hud.score.toLocaleString();
@@ -648,6 +674,7 @@ function renderHud() {
     }
 
     if (isPaused || isGameOver) {
+      els.knsStateIcon.innerHTML = isPaused ? ICONS.pause : TOY.trophy;
       els.knsStateTitle.textContent = isPaused ? 'Run Paused' : 'Hull Breached';
       els.knsStateSub.textContent = `${hud.score.toLocaleString()} pts · ${hud.distance}m`;
       els.knsStateHint.textContent = `Press OK to ${isPaused ? 'resume' : 'relaunch'}`;
@@ -714,7 +741,7 @@ function renderHud() {
 
     els.fsScore.textContent = hud.score.toLocaleString();
     els.fsMult.textContent = `×${hud.multiplier}`;
-    els.fsShards.textContent = `${hud.shardsRun} Shards`;
+    els.fsShards.textContent = String(hud.shardsRun);
 
     els.fsBanner.classList.toggle('hidden', !hud.bannerText);
     if (hud.bannerText) els.fsBanner.textContent = hud.bannerText;
@@ -749,7 +776,7 @@ function renderHud() {
     if (isPlaying) {
       let kh = '';
       for (let i = 0; i < hud.maxHull; i++) {
-        kh += `<span style="width:10px;height:8px;border-radius:2px;margin-right:3px;background:${i < hud.hull ? '#fbbf24' : '#334155'};"></span>`;
+        kh += `<span style="width:11px;height:9px;border-radius:3px;border:2px solid #090d16;margin-right:3px;background:${i < hud.hull ? '#fbbf24' : '#334155'};"></span>`;
       }
       els.kaiHullStrip.innerHTML = kh;
       els.kaiScore.textContent = hud.score.toLocaleString();
@@ -761,12 +788,19 @@ function renderHud() {
     }
 
     if (isMenu) {
-      els.kaiMenuSector.textContent = hud.sector.name;
       els.kaiMenuBest.textContent = saveData.highScore.toLocaleString();
       els.kaiMenuShards.textContent = String(saveData.shards);
+      const rigName = RIG_SPECS[saveData.selectedRig].name.split(' ')[0];
+      const secName = hud.sector.name.split(' ')[0];
+      els.kaiMenuSummary.innerHTML = `
+        <div class="kai-menu-item active"><span class="kai-menu-item-left">${TOY.play}<span>Launch</span></span><span>OK</span></div>
+        <div class="kai-menu-item"><span class="kai-menu-item-left">${TOY.rig[saveData.selectedRig]}<span>Craft</span></span><span>${rigName}</span></div>
+        <div class="kai-menu-item"><span class="kai-menu-item-left">${TOY.sector[hud.sector.id]}<span>Sector</span></span><span>${secName}</span></div>
+      `;
     }
 
     if (isPaused || isGameOver) {
+      els.kaiStateIcon.innerHTML = isPaused ? ICONS.pause : TOY.trophy;
       els.kaiStateTitle.textContent = isPaused ? 'Run Paused' : 'Hull Breached';
       els.kaiStateSub.textContent = `${hud.score.toLocaleString()} pts · ${hud.distance}m`;
       els.kaiStateHint.textContent = `Press OK to ${isPaused ? 'resume' : 'relaunch'}`;
@@ -852,6 +886,7 @@ function toggleViewMode() {
   engine.reparentCanvas(target);
   engine.setLowResMode(nextMode === 'kaios');
   requestAnimationFrame(() => engine.resize());
+  if (modalTab) renderModal();
   renderHud();
 }
 
@@ -983,25 +1018,46 @@ touchFire.addEventListener('pointerleave', () => engine.setFireHeld(false));
 touchFire.addEventListener('click', () => engine.handleInput('OK'));
 
 // Wire Simulator KaiOS Handset Controls
+function dispatchSimHardwareKey(key, fallback) {
+  if (modalTab && handleModalKey(key, getActiveModalContainer(), getModalProps())) {
+    return;
+  }
+  fallback();
+}
+
 document.getElementById('kai-exit-desktop-btn').addEventListener('click', toggleViewMode);
 els.kaiSoftLeft.addEventListener('click', handleSoftLeft);
 els.kaiSoftCenter.addEventListener('click', handleCenterOk);
 els.kaiSoftRight.addEventListener('click', handleSoftRight);
-document.getElementById('hw-soft-left').addEventListener('click', handleSoftLeft);
-document.getElementById('hw-soft-right').addEventListener('click', handleSoftRight);
+document.getElementById('hw-soft-left').addEventListener('click', () =>
+  dispatchSimHardwareKey('SoftLeft', handleSoftLeft),
+);
+document.getElementById('hw-soft-right').addEventListener('click', () =>
+  dispatchSimHardwareKey('SoftRight', handleSoftRight),
+);
 document.getElementById('hw-emp-btn').addEventListener('click', () => engine.handleInput('SOFT_LEFT'));
-document.getElementById('hw-back-btn').addEventListener('click', () => engine.handleInput('BACK'));
-document.getElementById('hw-up').addEventListener('click', () => engine.handleInput('UP'));
-document.getElementById('hw-down').addEventListener('click', () => engine.handleInput('DOWN'));
-document.getElementById('hw-left').addEventListener('click', () => engine.handleInput('LEFT'));
-document.getElementById('hw-right').addEventListener('click', () => engine.handleInput('RIGHT'));
+document.getElementById('hw-back-btn').addEventListener('click', () =>
+  dispatchSimHardwareKey('Backspace', () => engine.handleInput('BACK')),
+);
+document.getElementById('hw-up').addEventListener('click', () =>
+  dispatchSimHardwareKey('ArrowUp', () => engine.handleInput('UP')),
+);
+document.getElementById('hw-down').addEventListener('click', () =>
+  dispatchSimHardwareKey('ArrowDown', () => engine.handleInput('DOWN')),
+);
+document.getElementById('hw-left').addEventListener('click', () =>
+  dispatchSimHardwareKey('ArrowLeft', () => engine.handleInput('LEFT')),
+);
+document.getElementById('hw-right').addEventListener('click', () =>
+  dispatchSimHardwareKey('ArrowRight', () => engine.handleInput('RIGHT')),
+);
 const hwOk = document.getElementById('hw-ok');
 hwOk.addEventListener('pointerdown', () => {
-  if (hud.phase === 'playing' || hud.phase === 'boss') engine.setFireHeld(true);
+  if (!modalTab && (hud.phase === 'playing' || hud.phase === 'boss')) engine.setFireHeld(true);
 });
 hwOk.addEventListener('pointerup', () => engine.setFireHeld(false));
 hwOk.addEventListener('pointerleave', () => engine.setFireHeld(false));
-hwOk.addEventListener('click', handleCenterOk);
+hwOk.addEventListener('click', () => dispatchSimHardwareKey('Enter', handleCenterOk));
 
 // Build KaiOS Numeric Matrix (1-9)
 const numKeys = [
@@ -1033,7 +1089,7 @@ window.addEventListener('keydown', (e) => {
   const key = e.key;
 
   if (modalTab) {
-    if (handleModalKey(key, els.workshopModal, getModalProps())) {
+    if (handleModalKey(key, getActiveModalContainer(), getModalProps())) {
       e.preventDefault();
     }
     return;

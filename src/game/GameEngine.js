@@ -19,12 +19,6 @@ import {
 import { gameAudio } from './audio.js';
 import { getSectorById, RIG_SPECS, SECTOR_THEMES } from './storage.js';
 
-const _mat4 = new THREE.Matrix4();
-const _vec3 = new THREE.Vector3();
-const _quat = new THREE.Quaternion();
-const _euler = new THREE.Euler();
-const _scale = new THREE.Vector3();
-
 const LANES = [-3.2, 0, 3.2];
 const SEGMENT_LENGTH = 24;
 const SEGMENT_COUNT = 13;
@@ -267,66 +261,65 @@ export class GameEngine {
   }
 
   buildArchitecturalBackdrop() {
-    const instMat = createCelMaterial(0xffffff, this.gradientMap, {
+    this.towerMat = createCelMaterial(0xffffff, this.gradientMap, {
+      vertexColors: true,
+    });
+    this.islandMat = createCelMaterial(0xffffff, this.gradientMap, {
+      vertexColors: true,
+    });
+    this.aqueductMat = createCelMaterial(0xffffff, this.gradientMap, {
       vertexColors: true,
     });
 
     const towerGeo = buildCitadelTowerGeometry();
-    const towerCount = this.isMobileDevice ? 20 : 30;
-    this.towerInstanced = new THREE.InstancedMesh(towerGeo, instMat, towerCount);
-    this.towerInstanced.frustumCulled = false;
-    this.scene.add(this.towerInstanced);
-
+    const towerCount = this.isMobileDevice ? 16 : 26;
     for (let i = 0; i < towerCount; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      this.towerItems.push({
-        x: side * (22 + ((i * 13) % 44)),
-        y: -26 - ((i * 7) % 14),
-        z: -((i / 2) * (320 / (towerCount / 2))) + 12,
-        scale: 0.72 + ((i * 17) % 10) * 0.06,
-        rotY: (i * 0.7) % (Math.PI * 2),
-        tint: new THREE.Color(0xffffff),
-      });
+      const mesh = new THREE.Mesh(towerGeo, this.towerMat);
+      const scale = 0.72 + ((i * 17) % 10) * 0.06;
+      const rotY = (i * 0.7) % (Math.PI * 2);
+      const x = side * (22 + ((i * 13) % 44));
+      const y = -26 - ((i * 7) % 14);
+      const z = -((i / 2) * (320 / (towerCount / 2))) + 12;
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = rotY;
+      mesh.scale.setScalar(scale);
+      this.scene.add(mesh);
+      this.towerItems.push({ x, y, z, mesh });
     }
 
     const islandGeo = buildFloatingIslandGeometry();
-    const islandCount = this.isMobileDevice ? 14 : 22;
-    this.islandInstanced = new THREE.InstancedMesh(
-      islandGeo,
-      instMat,
-      islandCount,
-    );
-    this.islandInstanced.frustumCulled = false;
-    this.scene.add(this.islandInstanced);
-
+    const islandCount = this.isMobileDevice ? 10 : 18;
     for (let i = 0; i < islandCount; i++) {
       const side = i % 2 === 0 ? 1 : -1;
-      this.islandItems.push({
-        x: side * (17 + ((i * 19) % 58)),
-        y: 6 + ((i * 11) % 24),
-        z: -(i * (312 / islandCount)) + 10,
-        scale: 0.65 + ((i * 23) % 10) * 0.075,
-        rotY: (i * 1.1) % (Math.PI * 2),
-        tint: new THREE.Color(0xffffff),
-      });
+      const mesh = new THREE.Mesh(islandGeo, this.islandMat);
+      const scale = 0.65 + ((i * 23) % 10) * 0.075;
+      const rotY = (i * 1.1) % (Math.PI * 2);
+      const x = side * (17 + ((i * 19) % 58));
+      const y = 6 + ((i * 11) % 24);
+      const z = -(i * (312 / islandCount)) + 10;
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = rotY;
+      mesh.scale.setScalar(scale);
+      this.scene.add(mesh);
+      this.islandItems.push({ x, y, z, mesh });
     }
 
     const aqGeo = buildBackgroundAqueductGeometry();
-    const aqCount = this.isMobileDevice ? 6 : 10;
-    this.aqueductInstanced = new THREE.InstancedMesh(aqGeo, instMat, aqCount);
-    this.aqueductInstanced.frustumCulled = false;
-    this.scene.add(this.aqueductInstanced);
-
+    const aqCount = this.isMobileDevice ? 6 : 8;
     for (let i = 0; i < aqCount; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      this.aqueductItems.push({
-        x: side * (46 + (i % 3) * 18),
-        y: -16 + (i % 4) * 7,
-        z: -(i * (320 / aqCount)),
-        scale: 0.9 + (i % 3) * 0.25,
-        rotY: side * (0.28 + (i % 3) * 0.22),
-        tint: new THREE.Color(0xffffff),
-      });
+      const mesh = new THREE.Mesh(aqGeo, this.aqueductMat);
+      const scale = 0.9 + (i % 3) * 0.25;
+      const rotY = side * (0.28 + (i % 3) * 0.22);
+      const x = side * (46 + (i % 3) * 18);
+      const y = -16 + (i % 4) * 7;
+      const z = -(i * (320 / aqCount));
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = rotY;
+      mesh.scale.setScalar(scale);
+      this.scene.add(mesh);
+      this.aqueductItems.push({ x, y, z, mesh });
     }
 
     const cloudGeo = new THREE.IcosahedronGeometry(4.2, 0);
@@ -334,23 +327,19 @@ export class GameEngine {
       transparent: true,
       opacity: 0.88,
     });
-    const cloudCount = this.isMobileDevice ? 22 : 40;
-    this.cloudInstanced = new THREE.InstancedMesh(cloudGeo, cloudMat, cloudCount);
-    this.cloudInstanced.frustumCulled = false;
-    this.scene.add(this.cloudInstanced);
-
+    const cloudCount = this.isMobileDevice ? 14 : 26;
     for (let i = 0; i < cloudCount; i++) {
-      this.cloudItems.push({
-        x: ((i * 37) % 160) - 80,
-        y: -20 - ((i * 5) % 10),
-        z: -(i * (330 / cloudCount)) + 18,
-        scale: 0.8 + ((i * 13) % 10) * 0.14,
-        rotY: i * 0.5,
-        tint: new THREE.Color(0xffffff),
-      });
+      const mesh = new THREE.Mesh(cloudGeo, cloudMat);
+      const scale = 0.8 + ((i * 13) % 10) * 0.14;
+      const x = ((i * 37) % 160) - 80;
+      const y = -20 - ((i * 5) % 10);
+      const z = -(i * (330 / cloudCount)) + 18;
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = i * 0.5;
+      mesh.scale.setScalar(scale);
+      this.scene.add(mesh);
+      this.cloudItems.push({ x, y, z, mesh });
     }
-
-    this.syncBackdropMatrices(0);
   }
 
   buildPlayer() {
@@ -462,54 +451,61 @@ export class GameEngine {
       emissive: 0x0284c7,
       emissiveIntensity: 0.45,
     });
-    this.shardInstanced = new THREE.InstancedMesh(shardGeo, shardMat, 48);
-    this.shardInstanced.frustumCulled = false;
-    this.scene.add(this.shardInstanced);
-    for (let i = 0; i < 48; i++) {
-      this.shards.push({ active: false, x: 0, y: -999, z: 0, rot: i * 0.4 });
+    for (let i = 0; i < 28; i++) {
+      const mesh = new THREE.Mesh(shardGeo, shardMat);
+      mesh.visible = false;
+      this.scene.add(mesh);
+      this.shards.push({ active: false, x: 0, y: -999, z: 0, rot: i * 0.4, mesh });
     }
 
-    const ringGeo = new THREE.TorusGeometry(1.45, 0.16, 6, 16);
+    const ringGeo = new THREE.TorusGeometry(1.45, 0.16, 6, 14);
     const ringMat = createCelMaterial(0xfbbf24, this.gradientMap, {
       emissive: 0xf59e0b,
       emissiveIntensity: 0.5,
     });
-    this.ringInstanced = new THREE.InstancedMesh(ringGeo, ringMat, 16);
-    this.ringInstanced.frustumCulled = false;
-    this.scene.add(this.ringInstanced);
-    for (let i = 0; i < 16; i++) {
-      this.rings.push({ active: false, x: 0, y: -999, z: 0, passed: false });
+    for (let i = 0; i < 10; i++) {
+      const mesh = new THREE.Mesh(ringGeo, ringMat);
+      mesh.visible = false;
+      this.scene.add(mesh);
+      this.rings.push({ active: false, x: 0, y: -999, z: 0, passed: false, mesh });
     }
 
     const rampShape = new THREE.Shape();
     rampShape.moveTo(0, 0);
     rampShape.lineTo(3.6, 0);
-    rampShape.lineTo(3.6, 1.25);
+    rampShape.lineTo(3.6, 1.35);
     rampShape.closePath();
     const rampGeo = new THREE.ExtrudeGeometry(rampShape, {
-      depth: 2.4,
+      depth: 2.5,
       bevelEnabled: false,
     });
     rampGeo.rotateY(Math.PI / 2);
     rampGeo.center();
     const rampMat = createCelMaterial(0x10b981, this.gradientMap, {
       emissive: 0x059669,
-      emissiveIntensity: 0.3,
+      emissiveIntensity: 0.45,
     });
-    this.rampInstanced = new THREE.InstancedMesh(rampGeo, rampMat, 6);
-    this.rampInstanced.frustumCulled = false;
-    this.scene.add(this.rampInstanced);
+    const rampStripGeo = new THREE.BoxGeometry(2.2, 0.12, 3.3);
+    const rampStripMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7 });
     for (let i = 0; i < 6; i++) {
-      this.ramps.push({ active: false, lane: 1, z: -999 });
+      const holder = new THREE.Group();
+      const rampMesh = new THREE.Mesh(rampGeo, rampMat);
+      const stripMesh = new THREE.Mesh(rampStripGeo, rampStripMat);
+      stripMesh.position.set(0, 0.08, 0);
+      stripMesh.rotation.x = 0.35;
+      holder.add(rampMesh, stripMesh);
+      holder.visible = false;
+      this.scene.add(holder);
+      this.ramps.push({ active: false, lane: 1, z: -999, mesh: holder });
     }
 
     const boltGeo = new THREE.BoxGeometry(0.24, 0.24, 1.7);
     const boltMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    this.boltInstanced = new THREE.InstancedMesh(boltGeo, boltMat, 24);
-    this.boltInstanced.frustumCulled = false;
-    this.scene.add(this.boltInstanced);
-    for (let i = 0; i < 24; i++) {
-      this.bolts.push({ active: false, x: 0, y: -999, z: 0, vx: 0 });
+    for (let i = 0; i < 16; i++) {
+      const mesh = new THREE.Mesh(boltGeo, boltMat);
+      mesh.visible = false;
+      this.scene.add(mesh);
+      this.bolts.push({ active: false, x: 0, y: -999, z: 0, vx: 0, mesh });
     }
 
     const waveGeo = new THREE.BoxGeometry(2.8, 0.85, 0.75);
@@ -517,25 +513,33 @@ export class GameEngine {
       emissive: 0xe11d48,
       emissiveIntensity: 0.6,
     });
-    this.bossWaveInstanced = new THREE.InstancedMesh(waveGeo, waveMat, 16);
-    this.bossWaveInstanced.frustumCulled = false;
-    this.scene.add(this.bossWaveInstanced);
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 12; i++) {
+      const mesh = new THREE.Mesh(waveGeo, waveMat);
+      mesh.visible = false;
+      this.scene.add(mesh);
       this.bossWaves.push({
         active: false,
         type: 'low',
         lane: 1,
         z: -999,
         speed: 32,
+        mesh,
       });
     }
 
     const partGeo = new THREE.OctahedronGeometry(0.32, 0);
-    const partMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    this.particleInstanced = new THREE.InstancedMesh(partGeo, partMat, 64);
-    this.particleInstanced.frustumCulled = false;
-    this.scene.add(this.particleInstanced);
-    for (let i = 0; i < 64; i++) {
+    this.particleMats = {
+      0x38bdf8: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+      0xfbbf24: new THREE.MeshBasicMaterial({ color: 0xfbbf24 }),
+      0xf43f5e: new THREE.MeshBasicMaterial({ color: 0xf43f5e }),
+      0x10b981: new THREE.MeshBasicMaterial({ color: 0x10b981 }),
+      0x22d3ee: new THREE.MeshBasicMaterial({ color: 0x22d3ee }),
+    };
+    const defaultPartMat = this.particleMats[0x38bdf8];
+    for (let i = 0; i < 32; i++) {
+      const mesh = new THREE.Mesh(partGeo, defaultPartMat);
+      mesh.visible = false;
+      this.scene.add(mesh);
       this.particles.push({
         active: false,
         x: 0,
@@ -546,8 +550,8 @@ export class GameEngine {
         vz: 0,
         life: 0,
         maxLife: 1,
-        color: new THREE.Color(0xffffff),
         size: 1,
+        mesh,
       });
     }
   }
@@ -566,40 +570,13 @@ export class GameEngine {
     );
     this.rebuildViaductGeometry(theme);
 
-    const towerBase = new THREE.Color(theme.stonePrimary);
-    const towerAlt = new THREE.Color(theme.stoneSecondary);
-    for (let i = 0; i < this.towerItems.length; i++) {
-      const t = (i % 4) * 0.16;
-      this.towerItems[i].tint.copy(towerBase).lerp(towerAlt, t);
-      this.towerInstanced.setColorAt(i, this.towerItems[i].tint);
-    }
-    if (this.towerInstanced.instanceColor) {
-      this.towerInstanced.instanceColor.needsUpdate = true;
-    }
-
-    const islandTint = new THREE.Color(theme.stonePrimary).lerp(
-      new THREE.Color(theme.accentColor),
-      0.25,
-    );
-    for (let i = 0; i < this.islandItems.length; i++) {
-      this.islandItems[i].tint.copy(islandTint);
-      this.islandInstanced.setColorAt(i, this.islandItems[i].tint);
-    }
-    if (this.islandInstanced.instanceColor) {
-      this.islandInstanced.instanceColor.needsUpdate = true;
-    }
-
-    const aqTint = new THREE.Color(theme.stoneSecondary).lerp(
-      new THREE.Color(theme.fogColor),
-      0.32,
-    );
-    for (let i = 0; i < this.aqueductItems.length; i++) {
-      this.aqueductItems[i].tint.copy(aqTint);
-      this.aqueductInstanced.setColorAt(i, this.aqueductItems[i].tint);
-    }
-    if (this.aqueductInstanced.instanceColor) {
-      this.aqueductInstanced.instanceColor.needsUpdate = true;
-    }
+    this.towerMat.color.set(theme.stonePrimary);
+    this.islandMat.color
+      .set(theme.stonePrimary)
+      .lerp(new THREE.Color(theme.accentColor), 0.25);
+    this.aqueductMat.color
+      .set(theme.stoneSecondary)
+      .lerp(new THREE.Color(theme.fogColor), 0.32);
   }
 
   updateSaveData(nextSave) {
@@ -768,6 +745,8 @@ export class GameEngine {
     slot.y = this.playerY + (this.slideTimer > 0 ? 0.55 : 0.95);
     slot.z = -1.6;
     slot.vx = 0;
+    slot.mesh.position.set(slot.x, slot.y, slot.z);
+    slot.mesh.visible = true;
     gameAudio.playFire();
   }
 
@@ -779,20 +758,21 @@ export class GameEngine {
     this.shakeTimer = 0.28;
     gameAudio.playEmp();
     this.showBanner('Aegis EMP Pulse', 1.5);
-    this.spawnBurst(this.playerX, this.playerY + 1, 0, 0x22d3ee, 20);
+    this.spawnBurst(this.playerX, this.playerY + 1, 0, 0x22d3ee, 16);
 
     for (const obs of this.obstacles) {
       if (obs.active && obs.z > -75 && obs.z < 6) {
         obs.active = false;
         obs.group.visible = false;
         this.score += 35 * this.multiplier;
-        this.spawnBurst(LANES[obs.lane], 1.5, obs.z, 0xfbbf24, 8);
+        this.spawnBurst(LANES[obs.lane], 1.5, obs.z, 0xfbbf24, 6);
       }
     }
     for (const w of this.bossWaves) {
       if (w.active && w.z > -50) {
         w.active = false;
-        this.spawnBurst(LANES[w.lane], 1.2, w.z, 0x22d3ee, 6);
+        w.mesh.visible = false;
+        this.spawnBurst(LANES[w.lane], 1.2, w.z, 0x22d3ee, 5);
       }
     }
     if (this.bossActive) {
@@ -818,16 +798,35 @@ export class GameEngine {
       o.active = false;
       o.group.visible = false;
     }
-    for (const s of this.shards) s.active = false;
-    for (const r of this.rings) r.active = false;
-    for (const rm of this.ramps) rm.active = false;
-    for (const b of this.bolts) b.active = false;
-    for (const w of this.bossWaves) w.active = false;
-    for (const p of this.particles) p.active = false;
+    for (const s of this.shards) {
+      s.active = false;
+      s.mesh.visible = false;
+    }
+    for (const r of this.rings) {
+      r.active = false;
+      r.mesh.visible = false;
+    }
+    for (const rm of this.ramps) {
+      rm.active = false;
+      rm.mesh.visible = false;
+    }
+    for (const b of this.bolts) {
+      b.active = false;
+      b.mesh.visible = false;
+    }
+    for (const w of this.bossWaves) {
+      w.active = false;
+      w.mesh.visible = false;
+    }
+    for (const p of this.particles) {
+      p.active = false;
+      p.mesh.visible = false;
+    }
   }
 
   spawnBurst(x, y, z, hex, count) {
     let spawned = 0;
+    const mat = this.particleMats[hex] || this.particleMats[0x38bdf8];
     for (const p of this.particles) {
       if (p.active) continue;
       p.active = true;
@@ -841,8 +840,11 @@ export class GameEngine {
       p.vz = Math.sin(angle) * spd;
       p.maxLife = 0.45 + Math.random() * 0.3;
       p.life = p.maxLife;
-      p.color.setHex(hex);
       p.size = 0.7 + Math.random() * 0.8;
+      p.mesh.material = mat;
+      p.mesh.position.set(x, y, z);
+      p.mesh.scale.setScalar(p.size);
+      p.mesh.visible = true;
       spawned += 1;
       if (spawned >= count) break;
     }
@@ -863,6 +865,8 @@ export class GameEngine {
         ramp.active = true;
         ramp.lane = lane;
         ramp.z = zBase;
+        ramp.mesh.position.set(LANES[lane], 0.65, zBase);
+        ramp.mesh.visible = true;
       }
       for (let i = 0; i < 2; i++) {
         const ring = this.rings.find((r) => !r.active);
@@ -872,6 +876,8 @@ export class GameEngine {
           ring.y = 3.6 + i * 0.8;
           ring.z = zBase - 14 - i * 13;
           ring.passed = false;
+          ring.mesh.position.set(ring.x, ring.y, ring.z);
+          ring.mesh.visible = true;
         }
       }
       this.spawnShardLine(lane, zBase - 10, 4, 3.8);
@@ -900,6 +906,8 @@ export class GameEngine {
         ring.y = 1.6;
         ring.z = zBase - 6;
         ring.passed = false;
+        ring.mesh.position.set(ring.x, ring.y, ring.z);
+        ring.mesh.visible = true;
       }
     }
 
@@ -931,6 +939,8 @@ export class GameEngine {
       s.x = LANES[lane];
       s.y = y;
       s.z = startZ - i * 4.5;
+      s.mesh.position.set(s.x, s.y, s.z);
+      s.mesh.visible = true;
     }
   }
 
@@ -1005,7 +1015,10 @@ export class GameEngine {
     this.empCharge = 1;
     this.chronoCharge = 1;
 
-    for (const w of this.bossWaves) w.active = false;
+    for (const w of this.bossWaves) {
+      w.active = false;
+      w.mesh.visible = false;
+    }
     this.spawnBurst(0, 4.5, -36, 0xfbbf24, 34);
     this.spawnBurst(0, 3.5, -36, 0xf43f5e, 26);
     gameAudio.playBossDefeat();
@@ -1233,27 +1246,21 @@ export class GameEngine {
   }
 
   syncBackdropMatrices(advance) {
-    const syncPool = (items, mesh, resetZ, maxZ, parallax = 1) => {
+    const syncPool = (items, resetZ, maxZ, parallax = 1) => {
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
         it.z += advance * parallax;
         if (it.z > maxZ) {
           it.z -= resetZ;
         }
-        _vec3.set(it.x, it.y, it.z);
-        _euler.set(0, it.rotY, 0);
-        _quat.setFromEuler(_euler);
-        _scale.setScalar(it.scale);
-        _mat4.compose(_vec3, _quat, _scale);
-        mesh.setMatrixAt(i, _mat4);
+        it.mesh.position.z = it.z;
       }
-      mesh.instanceMatrix.needsUpdate = true;
     };
 
-    syncPool(this.towerItems, this.towerInstanced, 320, 28, 1.0);
-    syncPool(this.islandItems, this.islandInstanced, 312, 26, 0.85);
-    syncPool(this.aqueductItems, this.aqueductInstanced, 320, 32, 0.7);
-    syncPool(this.cloudItems, this.cloudInstanced, 330, 30, 0.55);
+    syncPool(this.towerItems, 320, 28, 1.0);
+    syncPool(this.islandItems, 312, 26, 0.85);
+    syncPool(this.aqueductItems, 320, 32, 0.7);
+    syncPool(this.cloudItems, 330, 30, 0.55);
   }
 
   updateObstacles(advance, dt, elapsed) {
@@ -1302,18 +1309,12 @@ export class GameEngine {
 
     for (let i = 0; i < this.shards.length; i++) {
       const s = this.shards[i];
-      if (!s.active) {
-        _vec3.set(0, -999, 0);
-        _scale.setScalar(0.001);
-        _quat.identity();
-        _mat4.compose(_vec3, _quat, _scale);
-        this.shardInstanced.setMatrixAt(i, _mat4);
-        continue;
-      }
+      if (!s.active) continue;
 
       s.z += advance;
       if (s.z > 10) {
         s.active = false;
+        s.mesh.visible = false;
         continue;
       }
 
@@ -1332,6 +1333,7 @@ export class GameEngine {
         Math.abs(this.playerY + 0.8 - s.y) < 1.6
       ) {
         s.active = false;
+        s.mesh.visible = false;
         this.shardsRun += 1;
         this.comboCount += 1;
         this.comboTimer = 2.2;
@@ -1341,31 +1343,20 @@ export class GameEngine {
         continue;
       }
 
-      _vec3.set(s.x, s.y + Math.sin(elapsed * 5 + s.rot) * 0.16, s.z);
-      _euler.set(0, elapsed * 3.4 + s.rot, 0.25);
-      _quat.setFromEuler(_euler);
-      _scale.setScalar(1);
-      _mat4.compose(_vec3, _quat, _scale);
-      this.shardInstanced.setMatrixAt(i, _mat4);
+      s.mesh.position.set(s.x, s.y + Math.sin(elapsed * 5 + s.rot) * 0.16, s.z);
+      s.mesh.rotation.set(0, elapsed * 3.4 + s.rot, 0.25);
     }
-    this.shardInstanced.instanceMatrix.needsUpdate = true;
   }
 
   updateRings(advance, elapsed) {
     for (let i = 0; i < this.rings.length; i++) {
       const r = this.rings[i];
-      if (!r.active) {
-        _vec3.set(0, -999, 0);
-        _scale.setScalar(0.001);
-        _quat.identity();
-        _mat4.compose(_vec3, _quat, _scale);
-        this.ringInstanced.setMatrixAt(i, _mat4);
-        continue;
-      }
+      if (!r.active) continue;
 
       r.z += advance;
       if (r.z > 10) {
         r.active = false;
+        r.mesh.visible = false;
         continue;
       }
 
@@ -1377,39 +1368,29 @@ export class GameEngine {
       ) {
         r.passed = true;
         r.active = false;
+        r.mesh.visible = false;
         this.multiplier = Math.min(8, this.multiplier + 1);
         this.score += 120 * this.multiplier;
         this.empCharge = Math.min(1, this.empCharge + 0.18);
         gameAudio.playRingBoost();
-        this.spawnBurst(r.x, r.y, 0, 0xfbbf24, 10);
+        this.spawnBurst(r.x, r.y, 0, 0xfbbf24, 8);
         continue;
       }
 
-      _vec3.set(r.x, r.y, r.z);
-      _euler.set(0, 0, elapsed * 2.2);
-      _quat.setFromEuler(_euler);
-      _scale.setScalar(1);
-      _mat4.compose(_vec3, _quat, _scale);
-      this.ringInstanced.setMatrixAt(i, _mat4);
+      r.mesh.position.set(r.x, r.y, r.z);
+      r.mesh.rotation.set(0, 0, elapsed * 2.2);
     }
-    this.ringInstanced.instanceMatrix.needsUpdate = true;
   }
 
   updateRamps(advance) {
     for (let i = 0; i < this.ramps.length; i++) {
       const rm = this.ramps[i];
-      if (!rm.active) {
-        _vec3.set(0, -999, 0);
-        _scale.setScalar(0.001);
-        _quat.identity();
-        _mat4.compose(_vec3, _quat, _scale);
-        this.rampInstanced.setMatrixAt(i, _mat4);
-        continue;
-      }
+      if (!rm.active) continue;
 
       rm.z += advance;
       if (rm.z > 12) {
         rm.active = false;
+        rm.mesh.visible = false;
         continue;
       }
 
@@ -1425,13 +1406,8 @@ export class GameEngine {
         this.spawnBurst(this.playerX, 0.6, 0, 0x10b981, 8);
       }
 
-      _vec3.set(LANES[rm.lane], 0.62, rm.z);
-      _quat.identity();
-      _scale.setScalar(1);
-      _mat4.compose(_vec3, _quat, _scale);
-      this.rampInstanced.setMatrixAt(i, _mat4);
+      rm.mesh.position.set(LANES[rm.lane], 0.65, rm.z);
     }
-    this.rampInstanced.instanceMatrix.needsUpdate = true;
   }
 
   updateBolts(dt) {
@@ -1439,18 +1415,12 @@ export class GameEngine {
 
     for (let i = 0; i < this.bolts.length; i++) {
       const b = this.bolts[i];
-      if (!b.active) {
-        _vec3.set(0, -999, 0);
-        _scale.setScalar(0.001);
-        _quat.identity();
-        _mat4.compose(_vec3, _quat, _scale);
-        this.boltInstanced.setMatrixAt(i, _mat4);
-        continue;
-      }
+      if (!b.active) continue;
 
       b.z -= 92 * dt;
       if (b.z < -120) {
         b.active = false;
+        b.mesh.visible = false;
         continue;
       }
 
@@ -1464,6 +1434,7 @@ export class GameEngine {
         ) {
           obs.hp -= boltDamage;
           b.active = false;
+          b.mesh.visible = false;
           hit = true;
           this.spawnBurst(b.x, b.y, b.z, 0x38bdf8, 5);
           if (obs.hp <= 0) {
@@ -1472,7 +1443,7 @@ export class GameEngine {
             this.score += 80 * this.multiplier;
             this.shardsRun += 2;
             gameAudio.playHit(false);
-            this.spawnBurst(LANES[obs.lane], 1.5, obs.z, 0xfbbf24, 12);
+            this.spawnBurst(LANES[obs.lane], 1.5, obs.z, 0xfbbf24, 10);
           }
           break;
         }
@@ -1482,19 +1453,15 @@ export class GameEngine {
         const laneHit = b.x < -1.6 ? 0 : b.x > 1.6 ? 2 : 1;
         this.damageBoss(boltDamage * 4.5, laneHit);
         b.active = false;
+        b.mesh.visible = false;
         this.spawnBurst(b.x, b.y, -33, 0xf43f5e, 5);
         continue;
       }
 
       if (b.active) {
-        _vec3.set(b.x, b.y, b.z);
-        _quat.identity();
-        _scale.setScalar(1);
-        _mat4.compose(_vec3, _quat, _scale);
-        this.boltInstanced.setMatrixAt(i, _mat4);
+        b.mesh.position.set(b.x, b.y, b.z);
       }
     }
-    this.boltInstanced.instanceMatrix.needsUpdate = true;
   }
 
   updateBoss(dt, worldDt, elapsed) {
@@ -1568,18 +1535,12 @@ export class GameEngine {
     const playerH = this.slideTimer > 0 ? 0.85 : 1.7;
     for (let i = 0; i < this.bossWaves.length; i++) {
       const w = this.bossWaves[i];
-      if (!w.active) {
-        _vec3.set(0, -999, 0);
-        _scale.setScalar(0.001);
-        _quat.identity();
-        _mat4.compose(_vec3, _quat, _scale);
-        this.bossWaveInstanced.setMatrixAt(i, _mat4);
-        continue;
-      }
+      if (!w.active) continue;
 
       w.z += w.speed * worldDt;
       if (w.z > 10) {
         w.active = false;
+        w.mesh.visible = false;
         continue;
       }
 
@@ -1599,13 +1560,8 @@ export class GameEngine {
         }
       }
 
-      _vec3.set(LANES[w.lane], wy, w.z);
-      _quat.identity();
-      _scale.setScalar(1);
-      _mat4.compose(_vec3, _quat, _scale);
-      this.bossWaveInstanced.setMatrixAt(i, _mat4);
+      w.mesh.position.set(LANES[w.lane], wy, w.z);
     }
-    this.bossWaveInstanced.instanceMatrix.needsUpdate = true;
   }
 
   spawnBossWave(type, lane) {
@@ -1616,23 +1572,19 @@ export class GameEngine {
     slot.lane = lane;
     slot.z = -32;
     slot.speed = 32 + this.bossDefeatedCount * 4;
+    slot.mesh.position.set(LANES[lane], type === 'high' ? 2.15 : 0.65, -32);
+    slot.mesh.visible = true;
   }
 
   updateParticles(dt) {
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
-      if (!p.active) {
-        _vec3.set(0, -999, 0);
-        _scale.setScalar(0.001);
-        _quat.identity();
-        _mat4.compose(_vec3, _quat, _scale);
-        this.particleInstanced.setMatrixAt(i, _mat4);
-        continue;
-      }
+      if (!p.active) continue;
 
       p.life -= dt;
       if (p.life <= 0) {
         p.active = false;
+        p.mesh.visible = false;
         continue;
       }
 
@@ -1642,17 +1594,9 @@ export class GameEngine {
       p.vy -= 14 * dt;
 
       const t = p.life / p.maxLife;
-      _vec3.set(p.x, p.y, p.z);
-      _euler.set(p.life * 6, p.life * 4, 0);
-      _quat.setFromEuler(_euler);
-      _scale.setScalar(p.size * t);
-      _mat4.compose(_vec3, _quat, _scale);
-      this.particleInstanced.setMatrixAt(i, _mat4);
-      this.particleInstanced.setColorAt(i, p.color);
-    }
-    this.particleInstanced.instanceMatrix.needsUpdate = true;
-    if (this.particleInstanced.instanceColor) {
-      this.particleInstanced.instanceColor.needsUpdate = true;
+      p.mesh.position.set(p.x, p.y, p.z);
+      p.mesh.rotation.set(p.life * 6, p.life * 4, 0);
+      p.mesh.scale.setScalar(p.size * t);
     }
   }
 
