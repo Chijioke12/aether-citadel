@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "name": "Aether Citadel",
+  "description": "Cel-shaded 3D sky-citadel action runner and boss-raid game for KaiOS.",
+  "launch_path": "/index.html",
+  "origin": "app://aether-citadel.app",
+  "type": "web",
+  "fullscreen": true,
+  "orientation": ["portrait"],
+  "icons": {
+    "56": "/icons/icon-56.png",
+    "112": "/icons/icon-112.png"
+  },
+  "developer": {
+    "name": "Aether Citadel",
+    "url": "https://aethercitadel.app"
+  },
+  "default_locale": "en-US",
+  "locales": {
+    "en-US": {
+      "name": "Aether Citadel",
+      "description": "Cel-shaded 3D sky-citadel action runner and boss-raid game for KaiOS."
+    }
+  },
+  "cursor": false
+}

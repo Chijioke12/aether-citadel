@@ -1,0 +1,6 @@
+{
+  "name": "Aether Citadel — Cel-Shaded 3D KaiOS Action",
+  "description": "A GPU-optimized cel-shaded 3D sky-citadel action runner and boss-raid game engineered for KaiOS D-pad controls and full-screen play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
