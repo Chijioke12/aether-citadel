@@ -19,6 +19,32 @@ export function resetModalFocus() {
   modalFocusIdx = 0;
 }
 
+function getModalScrollContainer(container) {
+  return container.querySelector('.toy-kai-body') || container.querySelector('.modal-body');
+}
+
+export function scrollIntoViewCustom(scrollContainer, element, padding = 6) {
+  if (!scrollContainer || !element) return;
+
+  const containerRect = scrollContainer.getBoundingClientRect();
+  const itemRect = element.getBoundingClientRect();
+  const viewHeight = scrollContainer.clientHeight;
+  if (viewHeight <= 0) return;
+
+  const relTop = itemRect.top - containerRect.top;
+  const relBottom = itemRect.bottom - containerRect.top;
+
+  if (relTop < padding) {
+    scrollContainer.scrollTop = Math.max(0, scrollContainer.scrollTop + relTop - padding);
+  } else if (relBottom > viewHeight - padding) {
+    const maxScroll = Math.max(0, scrollContainer.scrollHeight - viewHeight);
+    scrollContainer.scrollTop = Math.min(
+      maxScroll,
+      scrollContainer.scrollTop + relBottom - (viewHeight - padding),
+    );
+  }
+}
+
 export function handleModalKey(key, container, { activeTab, onTabChange, onClose }) {
   const focusables = Array.from(
     container.querySelectorAll('[data-modal-item="true"]:not([disabled])'),
@@ -37,37 +63,59 @@ export function handleModalKey(key, container, { activeTab, onTabChange, onClose
     return true;
   }
 
-  if (focusables.length === 0) return false;
+  const scrollContainer = getModalScrollContainer(container);
+
+  if (focusables.length === 0) {
+    if (scrollContainer && (key === 'ArrowDown' || key === 'ArrowUp')) {
+      scrollContainer.scrollTop += key === 'ArrowDown' ? 40 : -40;
+      return true;
+    }
+    return false;
+  }
 
   if (key === 'ArrowDown' || key === 'ArrowRight') {
     modalFocusIdx = (modalFocusIdx + 1) % focusables.length;
-    applyModalFocus(focusables);
+    applyModalFocus(container, focusables);
     return true;
   }
 
   if (key === 'ArrowUp' || key === 'ArrowLeft') {
     modalFocusIdx = (modalFocusIdx - 1 + focusables.length) % focusables.length;
-    applyModalFocus(focusables);
+    applyModalFocus(container, focusables);
     return true;
   }
 
   if (key === 'Enter') {
     const target = focusables[Math.min(modalFocusIdx, focusables.length - 1)];
-    if (target) target.click();
+    if (target && target.getAttribute('data-disabled') !== 'true') {
+      target.click();
+    }
     return true;
   }
 
   return false;
 }
 
-function applyModalFocus(focusables) {
+function applyModalFocus(container, focusables) {
+  let activeEl = null;
   focusables.forEach((el, idx) => {
     const active = idx === modalFocusIdx;
-    el.classList.toggle('kai-focused', active);
-    if (active && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ block: 'nearest' });
+    if (active) {
+      el.classList.add('kai-focused');
+      activeEl = el;
+    } else {
+      el.classList.remove('kai-focused');
     }
   });
+
+  const scrollContainer = getModalScrollContainer(container);
+  if (scrollContainer && activeEl) {
+    if (modalFocusIdx === 0) {
+      scrollContainer.scrollTop = 0;
+    } else {
+      scrollIntoViewCustom(scrollContainer, activeEl, 6);
+    }
+  }
 }
 
 function renderLevelPips(lvl, max) {
@@ -80,7 +128,7 @@ function renderLevelPips(lvl, max) {
 }
 
 function renderKaiNativeModal(container, props) {
-  const { activeTab, saveData, onTabChange, onSelectOrBuyRig, onUpgrade, onSelectSector, onClose } = props;
+  const { activeTab, saveData } = props;
 
   const tabs = [
     { id: 'hangar', label: 'Rig' },
@@ -117,19 +165,19 @@ function renderKaiNativeModal(container, props) {
           } else {
             badgeClass = 'toy-badge-locked';
             badgeText = `${rig.cost}`;
-            disabledAttr = 'disabled';
+            disabledAttr = 'data-disabled="true"';
           }
         }
 
         return `
-          <button type="button" class="toy-kai-row ${selected ? 'selected' : ''}" data-modal-item="true" data-rig="${rigId}" ${disabledAttr}>
+          <div role="button" tabindex="-1" class="toy-kai-row ${selected ? 'selected' : ''}" data-modal-item="true" data-rig="${rigId}" ${disabledAttr}>
             <span class="toy-kai-icon">${TOY.rig[rigId]}</span>
             <span class="toy-kai-info">
               <span class="toy-kai-title">${rig.name}</span>
               <span class="toy-kai-sub font-mono-num">H${rig.baseHull} · S${Math.round(rig.speedBonus * 100)} · F${Math.round(rig.fireRateBonus * 100)}</span>
             </span>
             <span class="toy-kai-badge ${badgeClass}">${badgeText}</span>
-          </button>
+          </div>
         `;
       })
       .join('');
@@ -143,7 +191,7 @@ function renderKaiNativeModal(container, props) {
 
       let badgeClass = 'toy-badge-locked';
       let badgeText = `${cost}`;
-      let disabledAttr = 'disabled';
+      let disabledAttr = 'data-disabled="true"';
 
       if (maxed) {
         badgeClass = 'toy-badge-emerald';
@@ -155,14 +203,14 @@ function renderKaiNativeModal(container, props) {
       }
 
       return `
-        <button type="button" class="toy-kai-row" data-modal-item="true" data-upgrade="${item.key}" ${disabledAttr}>
+        <div role="button" tabindex="-1" class="toy-kai-row" data-modal-item="true" data-upgrade="${item.key}" ${disabledAttr}>
           <span class="toy-kai-icon">${TOY.upgrade[item.key]}</span>
           <span class="toy-kai-info">
             <span class="toy-kai-title">${item.name}</span>
             ${renderLevelPips(lvl, max)}
           </span>
           <span class="toy-kai-badge ${badgeClass}">${badgeText}</span>
-        </button>
+        </div>
       `;
     }).join('');
 
@@ -176,14 +224,14 @@ function renderKaiNativeModal(container, props) {
     const secRows = SECTOR_THEMES.map((sec, idx) => {
       const selected = saveData.startingSector === sec.id;
       return `
-        <button type="button" class="toy-kai-row ${selected ? 'selected' : ''}" data-modal-item="true" data-sector="${sec.id}">
+        <div role="button" tabindex="-1" class="toy-kai-row ${selected ? 'selected' : ''}" data-modal-item="true" data-sector="${sec.id}">
           <span class="toy-kai-icon">${TOY.sector[sec.id]}</span>
           <span class="toy-kai-info">
             <span class="toy-kai-title">0${idx + 1} · ${sec.name.split(' ')[0]}</span>
             <span class="toy-kai-sub">${sec.bossName}</span>
           </span>
           <span class="toy-kai-badge ${selected ? 'toy-badge-amber' : 'toy-badge-sky'}">${selected ? 'ON' : 'GO'}</span>
-        </button>
+        </div>
       `;
     }).join('');
 
@@ -220,6 +268,9 @@ function renderKaiNativeModal(container, props) {
     `;
   }
 
+  const prevScrollEl = getModalScrollContainer(container);
+  const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+
   container.innerHTML = `
     <div class="toy-kai-modal" role="dialog" aria-modal="true" aria-label="Hangar and Sectors">
       <div class="toy-kai-header">
@@ -237,6 +288,11 @@ function renderKaiNativeModal(container, props) {
       </div>
     </div>
   `;
+
+  const newScrollEl = getModalScrollContainer(container);
+  if (newScrollEl && prevScrollTop > 0) {
+    newScrollEl.scrollTop = prevScrollTop;
+  }
 
   wireModalEvents(container, props);
 }
@@ -387,6 +443,9 @@ function renderDesktopModal(container, props) {
     `;
   }
 
+  const prevScrollEl = getModalScrollContainer(container);
+  const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+
   container.innerHTML = `
     <div class="modal-wide" role="dialog" aria-modal="true" aria-label="Workshop and Sectors">
       <div class="modal-header">
@@ -406,6 +465,11 @@ function renderDesktopModal(container, props) {
     </div>
   `;
 
+  const newScrollEl = getModalScrollContainer(container);
+  if (newScrollEl && prevScrollTop > 0) {
+    newScrollEl.scrollTop = prevScrollTop;
+  }
+
   wireModalEvents(container, props);
 }
 
@@ -423,7 +487,9 @@ function wireModalEvents(container, { activeTab, onTabChange, onSelectOrBuyRig, 
       container.querySelectorAll('[data-modal-item="true"]:not([disabled])'),
     );
     const target = focusables[Math.min(modalFocusIdx, focusables.length - 1)];
-    if (target) target.click();
+    if (target && target.getAttribute('data-disabled') !== 'true') {
+      target.click();
+    }
   });
 
   container.querySelectorAll('[data-tab]').forEach((btn) => {
@@ -433,10 +499,16 @@ function wireModalEvents(container, { activeTab, onTabChange, onSelectOrBuyRig, 
     });
   });
   container.querySelectorAll('[data-rig]').forEach((btn) => {
-    btn.addEventListener('click', () => onSelectOrBuyRig(btn.getAttribute('data-rig')));
+    btn.addEventListener('click', () => {
+      if (btn.getAttribute('data-disabled') === 'true') return;
+      onSelectOrBuyRig(btn.getAttribute('data-rig'));
+    });
   });
   container.querySelectorAll('[data-upgrade]').forEach((btn) => {
-    btn.addEventListener('click', () => onUpgrade(btn.getAttribute('data-upgrade')));
+    btn.addEventListener('click', () => {
+      if (btn.getAttribute('data-disabled') === 'true') return;
+      onUpgrade(btn.getAttribute('data-upgrade'));
+    });
   });
   container.querySelectorAll('[data-sector]').forEach((btn) => {
     btn.addEventListener('click', () => onSelectSector(btn.getAttribute('data-sector')));
@@ -447,7 +519,7 @@ function wireModalEvents(container, { activeTab, onTabChange, onSelectOrBuyRig, 
   );
   if (focusables.length > 0) {
     modalFocusIdx = Math.min(modalFocusIdx, focusables.length - 1);
-    applyModalFocus(focusables);
+    applyModalFocus(container, focusables);
   }
 }
 
